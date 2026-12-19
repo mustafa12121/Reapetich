@@ -401,19 +401,19 @@ class OfflineVideoManager(private val context: Context) {
 
         private val LEGACY_PLACEHOLDER_STREAM_MAP = mapOf(
             "https://cdn.repeateck.com/lessons/home-row-posture.mp4" to
-                "https://storage.googleapis.com/exoplayer-test-media-0/BigBuckBunny_320x180.mp4",
+                "https://ik.imagekit.io/Reapetech/sample-video.mp4?updatedAt=1797697520667",
             "https://cdn.repeateck.com/lessons/top-bottom-reaches.mp4" to
-                "https://storage.googleapis.com/exoplayer-test-media-1/mp4/android-screens-25s.mp4",
+                "https://ik.imagekit.io/Reapetech/sample-video.mp4?updatedAt=1797697520667",
             "https://cdn.repeateck.com/lessons/steady-rhythm.mp4" to
-                "https://storage.googleapis.com/exoplayer-test-media-1/mp4/android-screens-10s.mp4",
+                "https://ik.imagekit.io/Reapetech/sample-video.mp4?updatedAt=1797697520667",
             "https://cdn.repeateck.com/lessons/common-word-drills.mp4" to
-                "https://storage.googleapis.com/wvmedia/clear/h264/tears/tears.mpd",
+                "https://ik.imagekit.io/Reapetech/sample-video.mp4?updatedAt=1797697520667",
             "https://cdn.repeateck.com/lessons/accuracy-muscle-memory.mp4" to
-                "https://storage.googleapis.com/exoplayer-test-media-0/BigBuckBunny_320x180.mp4",
+                "https://ik.imagekit.io/Reapetech/sample-video.mp4?updatedAt=1797697520667",
         )
 
         private const val DEFAULT_FALLBACK_STREAM =
-            "https://storage.googleapis.com/exoplayer-test-media-0/BigBuckBunny_320x180.mp4"
+            "https://ik.imagekit.io/Reapetech/sample-video.mp4?updatedAt=1797697520667"
 
         fun resolvePlayableVideoUrl(rawUrl: String): String {
             val trimmed = rawUrl.trim()
