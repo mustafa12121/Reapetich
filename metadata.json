@@ -1,0 +1,6 @@
+{
+  "name": "Repeateck",
+  "description": "Learn it. Type it. Master it. Online typing courses with video lessons, progress tracking, offline playback, and instructor & admin tools.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

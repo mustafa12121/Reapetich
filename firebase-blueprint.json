@@ -1,0 +1,200 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Authenticated student, instructor, or admin profile and role metadata.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID." },
+        "displayName": { "type": "string", "description": "User display name." },
+        "email": { "type": "string", "description": "User Google email address (PII)." },
+        "photoUrl": { "type": "string", "description": "Optional avatar URL." },
+        "role": { "type": "string", "enum": ["student", "instructor", "admin"], "description": "Assigned role." },
+        "status": { "type": "string", "enum": ["active", "suspended"], "description": "Account access status." },
+        "notificationsEnabled": { "type": "boolean", "description": "Push alert preference." },
+        "fcmToken": { "type": "string", "description": "Optional FCM device registration token." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["uid", "displayName", "role", "status", "notificationsEnabled", "createdAt", "updatedAt"]
+    },
+    "UserDevice": {
+      "title": "UserDevice",
+      "description": "Registered Android device authorized for a user account (enforces max 2 active devices).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase UID." },
+        "deviceId": { "type": "string", "description": "App-scoped stable device identifier matching document ID." },
+        "deviceName": { "type": "string", "description": "Friendly manufacturer and model label." },
+        "platform": { "type": "string", "description": "Android OS version label." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "First registration timestamp." },
+        "lastActiveAt": { "type": "string", "format": "date-time", "description": "Most recent check-in timestamp." }
+      },
+      "required": ["userId", "deviceId", "deviceName", "platform", "createdAt", "lastActiveAt"]
+    },
+    "AdminGrant": {
+      "title": "AdminGrant",
+      "description": "Trusted admin privilege marker document.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Granted admin UID." },
+        "grantedBy": { "type": "string", "description": "UID of granting admin." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["uid", "grantedBy", "createdAt"]
+    },
+    "Course": {
+      "title": "Course",
+      "description": "Online course catalog entry managed by instructors and admins.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "description": "Course title." },
+        "subtitle": { "type": "string", "description": "Short course summary." },
+        "description": { "type": "string", "description": "Detailed syllabus overview." },
+        "category": { "type": "string", "description": "Course subject category." },
+        "level": { "type": "string", "enum": ["Beginner", "Intermediate", "Advanced"], "description": "Difficulty level." },
+        "coverKey": { "type": "string", "enum": ["homerow", "speed", "accuracy", "compose", "security", "cloud"], "description": "Bundled artwork cover key." },
+        "instructorId": { "type": "string", "description": "UID of course instructor." },
+        "instructorName": { "type": "string", "description": "Display name of instructor." },
+        "status": { "type": "string", "enum": ["draft", "published", "archived"], "description": "Publication state." },
+        "enrollmentMode": { "type": "string", "enum": ["auto", "approval"], "description": "Student enrollment mode (automatic or requires instructor approval)." },
+        "drmProtected": { "type": "boolean", "description": "Indicates DRM and screen protection enforcement." },
+        "lectureCount": { "type": "integer", "description": "Total lectures in course." },
+        "totalDurationSec": { "type": "integer", "description": "Combined duration in seconds." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["title", "subtitle", "description", "category", "level", "coverKey", "instructorId", "instructorName", "status", "drmProtected", "lectureCount", "totalDurationSec", "createdAt", "updatedAt"]
+    },
+    "EnrollmentRequest": {
+      "title": "EnrollmentRequest",
+      "description": "Pending, approved, or rejected student request to join an approval-controlled course.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Requesting student UID (matches document ID)." },
+        "courseId": { "type": "string", "description": "Target course ID." },
+        "courseTitle": { "type": "string", "description": "Denormalized course title." },
+        "instructorId": { "type": "string", "description": "Denormalized course instructor UID." },
+        "studentName": { "type": "string", "description": "Requesting student display name." },
+        "studentEmail": { "type": "string", "description": "Optional requesting student email (visible to student, instructor, and admin only)." },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"], "description": "Approval workflow state." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["userId", "courseId", "courseTitle", "instructorId", "studentName", "status", "createdAt", "updatedAt"]
+    },
+    "Lecture": {
+      "title": "Lecture",
+      "description": "Video lecture item within a course with DRM and offline vault policy.",
+      "type": "object",
+      "properties": {
+        "courseId": { "type": "string", "description": "Parent course ID." },
+        "instructorId": { "type": "string", "description": "Denormalized instructor UID." },
+        "courseStatus": { "type": "string", "enum": ["draft", "published", "archived"], "description": "Denormalized parent course status." },
+        "title": { "type": "string", "description": "Lecture title." },
+        "summary": { "type": "string", "description": "Lecture learning notes." },
+        "moduleTitle": { "type": "string", "description": "Module grouping label." },
+        "orderIndex": { "type": "integer", "description": "Sequence index inside course." },
+        "videoUrl": { "type": "string", "description": "DASH/HLS/MP4 stream URL." },
+        "drmLicenseUrl": { "type": "string", "description": "Optional Widevine license server URL." },
+        "drmScheme": { "type": "string", "enum": ["widevine", "aes_vault"], "description": "DRM scheme applied." },
+        "durationSec": { "type": "integer", "description": "Duration in seconds." },
+        "allowOfflineVault": { "type": "boolean", "description": "Whether encrypted app-vault download is enabled." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["courseId", "instructorId", "courseStatus", "title", "summary", "moduleTitle", "orderIndex", "videoUrl", "drmScheme", "durationSec", "allowOfflineVault", "createdAt", "updatedAt"]
+    },
+    "Enrollment": {
+      "title": "Enrollment",
+      "description": "Student enrollment and aggregated course progress.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Student UID." },
+        "courseId": { "type": "string", "description": "Enrolled course ID." },
+        "courseTitle": { "type": "string", "description": "Denormalized course title." },
+        "completedLecturesCount": { "type": "integer", "description": "Completed lecture count." },
+        "totalLecturesCount": { "type": "integer", "description": "Total lectures at last sync." },
+        "progressPercent": { "type": "integer", "description": "0-100 progress percentage." },
+        "lastLectureId": { "type": "string", "description": "Last watched lecture ID." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["userId", "courseId", "courseTitle", "completedLecturesCount", "totalLecturesCount", "progressPercent", "createdAt", "updatedAt"]
+    },
+    "LectureProgress": {
+      "title": "LectureProgress",
+      "description": "Per-lecture playback position, completion status, and offline vault flag.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Student UID." },
+        "courseId": { "type": "string", "description": "Parent course ID." },
+        "lectureId": { "type": "string", "description": "Target lecture ID." },
+        "positionSec": { "type": "integer", "description": "Playback resume position in seconds." },
+        "durationSec": { "type": "integer", "description": "Lecture duration in seconds." },
+        "completed": { "type": "boolean", "description": "Whether lecture is completed." },
+        "offlineDownloaded": { "type": "boolean", "description": "Whether stored in encrypted app vault." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["userId", "courseId", "lectureId", "positionSec", "durationSec", "completed", "offlineDownloaded", "createdAt", "updatedAt"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Course update or platform broadcast alert for push notifications.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "description": "Notification title." },
+        "message": { "type": "string", "description": "Notification body." },
+        "courseId": { "type": "string", "description": "Optional related course ID." },
+        "courseTitle": { "type": "string", "description": "Optional related course title." },
+        "authorId": { "type": "string", "description": "Sender UID." },
+        "authorName": { "type": "string", "description": "Sender display name." },
+        "priority": { "type": "string", "enum": ["normal", "urgent"], "description": "Alert priority." },
+        "targetAudience": { "type": "string", "enum": ["all", "students", "instructors"], "description": "Target group." },
+        "published": { "type": "boolean", "description": "Whether broadcast is active." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["title", "message", "authorId", "authorName", "priority", "targetAudience", "published", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "User profiles, roles, and notification preferences isolated per user or admin."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminGrant" },
+      "description": "Admin access registry."
+    },
+    "/courses/{courseId}": {
+      "schema": { "$ref": "#/entities/Course" },
+      "description": "Course catalog managed by instructors and admins."
+    },
+    "/courses/{courseId}/enrollmentRequests/{studentId}": {
+      "schema": { "$ref": "#/entities/EnrollmentRequest" },
+      "description": "Student join requests and instructor approval statuses for courses."
+    },
+    "/courses/{courseId}/lectures/{lectureId}": {
+      "schema": { "$ref": "#/entities/Lecture" },
+      "description": "Video lectures inside a course with DRM configuration."
+    },
+    "/users/{userId}/enrollments/{courseId}": {
+      "schema": { "$ref": "#/entities/Enrollment" },
+      "description": "Student course enrollments and aggregate progress."
+    },
+    "/users/{userId}/lectureProgress/{lectureId}": {
+      "schema": { "$ref": "#/entities/LectureProgress" },
+      "description": "Student per-lecture watch positions and completion flags."
+    },
+    "/users/{userId}/devices/{deviceId}": {
+      "schema": { "$ref": "#/entities/UserDevice" },
+      "description": "Registered authorized devices per account (2-device limit)."
+    },
+    "/announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/Announcement" },
+      "description": "Course and system update announcements."
+    }
+  }
+}

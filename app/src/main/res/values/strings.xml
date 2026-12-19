@@ -1,0 +1,356 @@
+<resources>
+    <string name="app_name">Repeateck</string>
+    <string name="tagline">Learn it. Type it. Master it.</string>
+
+    <!-- Notification Channels & Alerts -->
+    <string name="updates_channel_name">Lesson Updates &amp; Tips</string>
+    <string name="updates_channel_desc">Notifications for new typing lessons, practice updates, and instructor announcements.</string>
+    <string name="vault_download_channel_name">Offline Lesson Downloads</string>
+    <string name="vault_download_channel_desc">Download progress for typing video lessons saved for offline practice inside Repeateck.</string>
+    <string name="notification_download_foreground">Downloading offline lessons</string>
+    <string name="notification_fallback_title">Repeateck Lesson Update</string>
+    <string name="notification_fallback_body">Open Repeateck to view the latest typing lesson update.</string>
+
+    <!-- Language Switcher -->
+    <string name="language_label">Language</string>
+    <string name="language_system">Phone Default</string>
+    <string name="language_arabic">العربية</string>
+    <string name="language_english">English</string>
+
+    <!-- Auth Screen -->
+    <string name="auth_hero_desc">Repeateck typing workspace</string>
+    <string name="auth_logo_desc">Repeateck Logo</string>
+    <string name="auth_badge_academy">TYPING ACADEMY</string>
+    <string name="auth_welcome_copy">Welcome! Build effortless typing speed, clean accuracy, and steady rhythm with short guided video lessons.</string>
+    <string name="auth_feature_lessons_title">Guided Typing Lessons</string>
+    <string name="auth_feature_lessons_desc">Clear step-by-step video lessons for home row posture, speed drills, and accuracy.</string>
+    <string name="auth_feature_offline_title">Practice Anywhere Offline</string>
+    <string name="auth_feature_offline_desc">Save lessons inside Repeateck to practice offline. Videos stay in the app and can\'t be saved to your phone gallery.</string>
+    <string name="auth_feature_progress_title">Track Every Milestone</string>
+    <string name="auth_feature_progress_desc">Resume right where you left off and get notified when your coach posts new drills.</string>
+    <string name="sign_in_with_google">Sign in with Google</string>
+    <string name="auth_error_missing_client_id">Google Sign-In configuration missing</string>
+    <string name="auth_error_non_activity">Unable to launch sign-in from this screen</string>
+    <string name="auth_error_unexpected_cred">Unexpected sign-in credential returned</string>
+    <string name="auth_error_failed">Sign in failed</string>
+
+    <!-- App Root & Navigation -->
+    <string name="nav_courses">Courses</string>
+    <string name="nav_practice">My Practice</string>
+    <string name="nav_updates">Updates</string>
+    <string name="nav_studio">Studio</string>
+    <string name="nav_admin">Admin</string>
+    <string name="cd_repeateck_logo">Repeateck logo</string>
+    <string name="cd_account_profile">Account profile</string>
+    <string name="account_paused_title">Account Paused</string>
+    <string name="account_paused_body">Your Repeateck access has been paused by an administrator.</string>
+    <string name="action_sign_out">Sign Out</string>
+    <string name="action_close">Close</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_back">Back</string>
+    <string name="account_dialog_title">Your Account</string>
+    <string name="account_default_name">Repeateck Learner</string>
+    <string name="account_role_view_chip">Role: %1$s • View: %2$s</string>
+    <string name="account_offline_note">Lessons saved for offline viewing stay inside Repeateck so you can practice anywhere, and can\'t be saved to your gallery or shared.</string>
+
+    <!-- Roles, Statuses & Modes -->
+    <string name="role_student">Student</string>
+    <string name="role_instructor">Instructor</string>
+    <string name="role_admin">Admin</string>
+    <string name="status_active">Active</string>
+    <string name="status_suspended">Paused</string>
+    <string name="course_status_draft">Draft</string>
+    <string name="course_status_published">Published</string>
+    <string name="course_status_archived">Archived</string>
+    <string name="drm_protected_stream">Protected Stream</string>
+    <string name="drm_in_app_offline">In-App Offline</string>
+    <string name="level_beginner">Beginner</string>
+    <string name="level_intermediate">Intermediate</string>
+    <string name="level_advanced">Advanced</string>
+    <string name="topic_homerow">Home Row</string>
+    <string name="topic_speed">Speed</string>
+    <string name="topic_accuracy">Accuracy</string>
+
+    <!-- Shared Course Cards & Offline Notice -->
+    <string name="category_all">All</string>
+    <string name="badge_guided">Guided</string>
+    <string name="cd_guided_course">Guided In-App Course</string>
+    <string name="cd_offline_practice">In-app offline practice</string>
+    <string name="offline_notice_title">Practice Offline Inside Repeateck</string>
+    <string name="offline_notice_body">Save lessons to watch without internet. Videos play inside Repeateck and can\'t be saved to your phone gallery or shared.</string>
+    <string name="course_meta_summary">%1$d lessons • %2$s • %3$s</string>
+    <string name="course_coach_by">Coach %1$s</string>
+    <string name="course_percent_complete">%1$d%% complete</string>
+    <string name="duration_hm">%1$dh %2$02dm</string>
+    <string name="duration_ms">%1$dm %2$02ds</string>
+    <string name="duration_s">%1$ds</string>
+    <string name="storage_zero_mb">0 MB</string>
+    <string name="storage_mb">%1$.1f MB</string>
+
+    <!-- Student Explore & My Practice -->
+    <string name="search_courses_hint">Search typing courses or instructors</string>
+    <string name="continue_welcome_title">Welcome back, keep practicing!</string>
+    <string name="continue_lessons_progress">%1$d/%2$d lessons • %3$d%%</string>
+    <string name="cd_resume_course">Resume course</string>
+    <string name="empty_courses_title">No Published Courses Yet</string>
+    <string name="empty_courses_body">Instructors and admins can publish typing video courses in Studio or the Admin Dashboard.</string>
+    <string name="action_add_starter_courses">Add Starter Typing Courses</string>
+    <string name="tab_enrolled_count">Enrolled (%1$d)</string>
+    <string name="tab_offline_count">Saved Offline (%1$d)</string>
+    <string name="empty_enrolled_title">No Enrolled Courses Yet</string>
+    <string name="empty_enrolled_body">Pick a typing course from the Courses tab to track your progress.</string>
+    <string name="course_percent_completed">%1$d%% completed</string>
+    <string name="offline_storage_used">Offline Storage Used</string>
+    <string name="empty_offline_title">No Offline Lessons Saved</string>
+    <string name="empty_offline_body">Open any typing lesson and tap \'Save Offline\' to practice without internet. Saved videos stay inside Repeateck and can\'t be saved to your gallery.</string>
+    <string name="offline_fallback_course">Typing Course</string>
+    <string name="offline_lesson_label">Lesson: %1$s</string>
+    <string name="offline_status_saving">Saving %1$d%%</string>
+    <string name="offline_status_preparing">Preparing offline download…</string>
+    <string name="offline_status_paused">Download paused — tap to retry</string>
+    <string name="offline_status_ready">Ready offline • %1$s</string>
+    <string name="offline_watched_ratio">Watched %1$s / %2$s</string>
+    <string name="cd_offline_ready_lesson">Offline Ready Lesson</string>
+    <string name="cd_remove_offline_lesson">Remove offline lesson</string>
+
+    <!-- Course Detail -->
+    <string name="course_details_title">Course Details</string>
+    <string name="course_coach_meta">Coach: %1$s • %2$d lessons</string>
+    <string name="course_progress_label">Course Progress</string>
+    <string name="course_progress_ratio">%1$d%% (%2$d/%3$d)</string>
+    <string name="cta_join_course">Join Course</string>
+    <string name="cta_continue_practice">Continue Practice</string>
+    <string name="cta_start_first_lesson">Start First Lesson</string>
+    <string name="lessons_header_count">Lessons (%1$d)</string>
+    <string name="lessons_preparing">Lessons are being added by the instructor.</string>
+    <string name="cd_completed">Completed</string>
+    <string name="cd_mark_completed">Mark completed</string>
+    <string name="cd_saved_offline">Saved for offline viewing</string>
+    <string name="cd_save_offline">Save offline in Repeateck</string>
+
+    <!-- Video Player -->
+    <string name="cd_back_to_course">Back to course</string>
+    <string name="badge_offline_ready">Offline Ready</string>
+    <string name="player_video_unreachable">This lesson video isn\'t reachable yet. Ask your coach to check the video link.</string>
+    <string name="action_completed">Completed</string>
+    <string name="action_mark_done">Mark Done</string>
+    <string name="action_saved_offline">Saved Offline</string>
+    <string name="action_save_offline">Save Offline</string>
+    <string name="playback_speed_label">Playback Speed</string>
+    <string name="speed_multiplier">%1$sx</string>
+    <string name="lesson_default_summary">Guided typing video lesson.</string>
+    <string name="up_next_label">UP NEXT</string>
+    <string name="cd_next_lesson">Next Lesson</string>
+
+    <!-- Updates Screen -->
+    <string name="updates_alerts_title">Lesson Updates &amp; Alerts</string>
+    <string name="updates_alerts_subtitle">Get instant reminders for new typing lessons &amp; practice tips</string>
+    <string name="action_enable_phone_notifications">Enable Phone Notifications</string>
+    <string name="action_send_course_update">Send Course Update</string>
+    <string name="empty_updates_title">No Updates Yet</string>
+    <string name="empty_updates_body">New typing lessons, practice challenges, and coach notes will appear here.</string>
+    <string name="badge_important_update">IMPORTANT UPDATE</string>
+    <string name="badge_lesson_update">LESSON UPDATE</string>
+    <string name="just_now">Just now</string>
+    <string name="announcement_meta">From %1$s • Audience: %2$s</string>
+    <string name="dialog_send_update_title">Send Update Alert</string>
+    <string name="field_update_title">Update Title</string>
+    <string name="field_update_message">Message</string>
+    <string name="label_priority">Priority</string>
+    <string name="priority_normal">Normal</string>
+    <string name="priority_urgent">Urgent</string>
+    <string name="label_audience">Audience</string>
+    <string name="audience_all">All</string>
+    <string name="audience_students">Students</string>
+    <string name="audience_instructors">Instructors</string>
+    <string name="label_related_course">Related Course (Optional)</string>
+    <string name="audience_general">General</string>
+    <string name="action_send_update">Send Update</string>
+
+    <!-- Instructor Studio -->
+    <string name="action_new_course">New Course</string>
+    <string name="action_starter_courses">Starter Courses</string>
+    <string name="studio_empty_title">Instructor Studio</string>
+    <string name="studio_empty_body">Create a new typing course or add the 3 starter typing courses to begin.</string>
+    <string name="studio_course_meta">%1$d lessons • %2$s</string>
+    <string name="action_lessons">Lessons</string>
+    <string name="action_publish">Publish</string>
+    <string name="action_unpublish">Unpublish</string>
+    <string name="cd_delete_course">Delete course</string>
+    <string name="dialog_create_course_title">Create Typing Course</string>
+    <string name="field_course_title">Course Title</string>
+    <string name="field_course_subtitle">Subtitle</string>
+    <string name="field_course_overview">Course Overview</string>
+    <string name="label_topic_artwork">Topic &amp; Artwork</string>
+    <string name="toggle_protect_video">Protect Video Playback</string>
+    <string name="toggle_publish_immediately">Publish Immediately</string>
+    <string name="action_create">Create</string>
+    <string name="dialog_manage_lessons_title">Manage Lessons • %1$s</string>
+    <string name="label_existing_lessons">Existing Lessons (%1$d)</string>
+    <string name="cd_remove_lesson">Remove lesson</string>
+    <string name="label_add_new_lesson">Add New Lesson</string>
+    <string name="field_lesson_title">Lesson Title</string>
+    <string name="field_module">Module</string>
+    <string name="field_practice_notes">Practice Notes</string>
+    <string name="field_video_url">Video URL (HLS / DASH / MP4)</string>
+    <string name="hint_video_url">https://storage.googleapis.com/exoplayer-test-media-0/BigBuckBunny_320x180.mp4</string>
+    <string name="field_license_url">License Server URL</string>
+    <string name="field_duration_sec">Duration (seconds)</string>
+    <string name="toggle_allow_offline">Allow In-App Offline Saving</string>
+    <string name="action_add_lesson">Add Lesson</string>
+
+    <!-- Admin Dashboard -->
+    <string name="admin_tab_overview">Overview</string>
+    <string name="admin_tab_courses">Courses (%1$d)</string>
+    <string name="admin_tab_users">Users (%1$d)</string>
+    <string name="kpi_published">Published</string>
+    <string name="kpi_users">Users</string>
+    <string name="kpi_updates">Updates</string>
+    <string name="admin_published_updates_header">Published Updates</string>
+    <string name="admin_no_updates">No updates posted yet.</string>
+    <string name="cd_delete_update">Delete update</string>
+    <string name="admin_no_courses">No typing courses yet. Tap \'Starter Courses\' in Overview or create one in Studio.</string>
+    <string name="admin_user_you">%1$s (You)</string>
+    <string name="action_pause_user">Pause</string>
+    <string name="action_activate_user">Activate</string>
+
+    <!-- ViewModel & Background Messages -->
+    <string name="msg_joined_course">Joined %1$s — happy practicing!</string>
+    <string name="msg_unable_to_enroll">Unable to join course</string>
+    <string name="msg_progress_update_failed">Failed to update progress</string>
+    <string name="msg_saving_offline">Saving \"%1$s\" for offline practice…</string>
+    <string name="msg_offline_download_failed">Offline download failed</string>
+    <string name="msg_removed_offline">Removed from offline lessons</string>
+    <string name="msg_course_created">Course created</string>
+    <string name="msg_course_create_failed">Failed to create course</string>
+    <string name="msg_course_marked_status">Course marked %1$s</string>
+    <string name="msg_status_update_failed">Status update failed</string>
+    <string name="msg_course_removed">Course removed</string>
+    <string name="msg_delete_failed">Delete failed</string>
+    <string name="msg_lesson_added">Lesson added to %1$s</string>
+    <string name="msg_lesson_add_failed">Failed to add lesson</string>
+    <string name="msg_lesson_deleted">Lesson deleted</string>
+    <string name="msg_user_role_updated">Updated user role to %1$s</string>
+    <string name="msg_user_update_failed">User update failed</string>
+    <string name="msg_alerts_enabled">Lesson update alerts enabled</string>
+    <string name="msg_alerts_muted">Lesson update alerts muted</string>
+    <string name="msg_broadcast_sent">Update sent</string>
+    <string name="msg_broadcast_failed">Failed to send update</string>
+    <string name="msg_announcement_removed">Update removed</string>
+    <string name="msg_remove_failed">Remove failed</string>
+    <string name="msg_starter_seeded">Published %1$d starter typing course(s)</string>
+    <string name="msg_starter_already_live">Starter typing courses are already live</string>
+    <string name="msg_seeding_failed">Could not add starter courses</string>
+    <string name="msg_sync_failed">Failed to sync data</string>
+    <string name="msg_system_alerts_enabled">System lesson alerts enabled</string>
+    <string name="msg_system_alerts_denied">Notification permission denied; alerts remain visible in Updates</string>
+    <string name="msg_offline_disabled_for_lesson">Offline saving is turned off for this lesson.</string>
+    <string name="msg_video_url_empty">Lesson video URL is empty.</string>
+    <string name="default_instructor_name">Instructor</string>
+    <string name="default_coach_name">Repeateck Coach</string>
+    <string name="default_admin_name">Repeateck Admin</string>
+    <string name="notif_course_prefix">%1$s • %2$s</string>
+    <string name="topic_basics">Basics</string>
+    <string name="topic_typing">Typing</string>
+    <string name="course_category_level">%1$s • %2$s</string>
+    <string name="drm_duration_summary">%1$s • %2$s</string>
+    <string name="default_module_title">Module 1</string>
+
+    <!-- Enrollment Control (Phase 3) -->
+    <string name="enrollment_mode_label">Enrollment Mode</string>
+    <string name="enrollment_mode_auto">Automatic</string>
+    <string name="enrollment_mode_approval">Approval Required</string>
+    <string name="enrollment_mode_auto_hint">Students join immediately when they tap Join Course.</string>
+    <string name="enrollment_mode_approval_hint">Students submit a join request for your approval first.</string>
+    <string name="badge_approval_required">Approval Required</string>
+    <string name="cta_request_join">Request to Join</string>
+    <string name="cta_pending_approval">Request Pending Approval</string>
+    <string name="cta_cancel_request">Cancel Join Request</string>
+    <string name="cta_request_again">Request to Join Again</string>
+    <string name="approval_pending_notice">Your request to join has been sent to the coach. Lessons will unlock once your request is approved.</string>
+    <string name="approval_rejected_notice">Your previous join request was declined. You can send a new request if you\'d like to join.</string>
+    <string name="approval_locked_lessons">Lessons unlock after your join request is approved.</string>
+    <string name="cd_lesson_locked">Lesson locked until approved</string>
+    <string name="action_edit_course">Edit</string>
+    <string name="action_requests">Requests</string>
+    <string name="dialog_edit_course_title">Edit Course Settings</string>
+    <string name="action_save_changes">Save</string>
+    <string name="dialog_requests_title">Join Requests • %1$s</string>
+    <string name="requests_empty">No student join requests yet.</string>
+    <string name="request_status_pending">Pending</string>
+    <string name="request_status_approved">Approved</string>
+    <string name="request_status_rejected">Rejected</string>
+    <string name="action_approve">Approve</string>
+    <string name="action_reject">Reject</string>
+    <string name="msg_course_updated">Course settings updated</string>
+    <string name="msg_course_update_failed">Failed to update course</string>
+    <string name="msg_request_sent">Join request sent to the coach</string>
+    <string name="msg_request_failed">Could not send join request</string>
+    <string name="msg_request_cancelled">Join request cancelled</string>
+    <string name="msg_request_approved">Approved %1$s</string>
+    <string name="msg_request_rejected">Rejected %1$s</string>
+    <string name="msg_request_action_failed">Failed to update join request</string>
+
+    <!-- Content Protection & Device Limits (Phase 4) -->
+    <string name="player_watermark_desc">Protected lesson viewer watermark</string>
+    <string name="security_status_title">Device Protection</string>
+    <string name="security_safe_device">Verified device environment</string>
+    <string name="security_aes_active">Offline cache encrypted (AES-256)</string>
+    <string name="security_root_detected_title">Playback Restricted on Rooted Device</string>
+    <string name="security_root_detected_body">To protect instructor content, video playback and offline saving are disabled on rooted devices.</string>
+    <string name="security_emulator_blocked_title">Playback Restricted on Emulator</string>
+    <string name="security_emulator_blocked_body">Please open Repeateck on an Android phone or tablet to watch protected course videos.</string>
+    <string name="security_emulator_debug_notice">Emulator detected • Allowed in debug preview, blocked in release builds.</string>
+    <string name="msg_download_blocked_security">Offline saving is disabled on this device for content protection.</string>
+    <string name="device_limit_title">Device Limit Reached (%1$d/2)</string>
+    <string name="device_limit_body">Each Repeateck account can stay active on up to 2 devices. Unlink one of your previous devices below to continue on this device.</string>
+    <string name="registered_devices_title">Registered Devices (%1$d/2)</string>
+    <string name="device_current_badge">This device</string>
+    <string name="device_last_active">Active • %1$s</string>
+    <string name="device_remove">Unlink</string>
+    <string name="action_refresh_devices">Retry Check</string>
+    <string name="msg_device_removed">Device unlinked from your account</string>
+    <string name="msg_device_remove_failed">Could not unlink device</string>
+    <string name="msg_device_sync_failed">Could not verify registered devices</string>
+    <string name="admin_devices_action">Devices</string>
+    <string name="admin_user_devices_title">Devices • %1$s</string>
+    <string name="admin_no_devices">No registered devices recorded for this user yet.</string>
+
+    <!-- Email Auth & User Management (Phase 5) -->
+    <string name="auth_or_divider">OR</string>
+    <string name="auth_tab_sign_in">Sign In</string>
+    <string name="auth_tab_create_account">Create Account</string>
+    <string name="field_full_name">Full Name</string>
+    <string name="field_email">Email Address</string>
+    <string name="field_password">Password</string>
+    <string name="cd_show_password">Show password</string>
+    <string name="cd_hide_password">Hide password</string>
+    <string name="action_sign_in_email">Sign In with Email</string>
+    <string name="action_create_account">Create Student Account</string>
+    <string name="action_forgot_password">Forgot password?</string>
+    <string name="dialog_reset_password_title">Reset Password</string>
+    <string name="dialog_reset_password_body">Enter the email address for your Repeateck account and we will send you a password reset link.</string>
+    <string name="action_send_reset_link">Send Reset Link</string>
+    <string name="auth_error_invalid_email">Please enter a valid email address.</string>
+    <string name="auth_error_short_password">Password must be at least 6 characters.</string>
+    <string name="auth_error_name_required">Please enter your full name.</string>
+    <string name="auth_error_wrong_credentials">Incorrect email or password.</string>
+    <string name="auth_error_email_in_use">An account with this email already exists.</string>
+    <string name="auth_error_email_disabled">Email &amp; password sign-in is not enabled in Firebase Authentication yet.</string>
+    <string name="auth_error_too_many_requests">Too many attempts. Please wait a moment and try again.</string>
+    <string name="auth_error_user_disabled">This account has been disabled.</string>
+    <string name="msg_password_reset_sent">Password reset link sent to %1$s. Check your inbox or spam folder.</string>
+    <string name="action_delete_user">Delete user</string>
+    <string name="dialog_delete_user_title">Delete User Account?</string>
+    <string name="dialog_delete_user_body">Remove %1$s (%2$s) from Repeateck? Their profile, course enrollments, lesson progress, and registered devices will be permanently deleted.</string>
+    <string name="action_delete">Delete</string>
+    <string name="msg_user_deleted">User %1$s deleted</string>
+    <string name="msg_user_delete_failed">Could not delete user</string>
+    <string name="email_verify_title">Verify Your Email Address</string>
+    <string name="email_verify_body">Your email (%1$s) is not verified yet. Verify via the link sent to your inbox to unlock full admin permissions.</string>
+    <string name="action_send_verification">Send Verification Email</string>
+    <string name="action_refresh_verification">I\'ve Verified • Refresh</string>
+    <string name="msg_verification_sent">Verification email sent to %1$s. Open the link, then tap Refresh.</string>
+    <string name="msg_verification_confirmed">Email verified! Account permissions refreshed.</string>
+    <string name="msg_verification_still_pending">Email is still unverified. Please click the link in your inbox first.</string>
+</resources>

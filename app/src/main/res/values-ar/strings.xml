@@ -1,0 +1,356 @@
+<resources>
+    <string name="app_name">Repeateck</string>
+    <string name="tagline">تعلّمها. اكتبها. أتقنها.</string>
+
+    <!-- Notification Channels & Alerts -->
+    <string name="updates_channel_name">تحديثات الدروس والنصائح</string>
+    <string name="updates_channel_desc">إشعارات لدروس الطباعة الجديدة وتحديثات التدريب وإعلانات المدربين.</string>
+    <string name="vault_download_channel_name">تنزيل الدروس دون إنترنت</string>
+    <string name="vault_download_channel_desc">تقدّم تنزيل دروس فيديو الطباعة المحفوظة للتدريب دون إنترنت داخل Repeateck.</string>
+    <string name="notification_download_foreground">جارٍ تنزيل الدروس للتدريب دون إنترنت</string>
+    <string name="notification_fallback_title">تحديث جديد من Repeateck</string>
+    <string name="notification_fallback_body">افتح تطبيق Repeateck لمشاهدة أحدث دروس الطباعة.</string>
+
+    <!-- Language Switcher -->
+    <string name="language_label">اللغة</string>
+    <string name="language_system">لغة الهاتف</string>
+    <string name="language_arabic">العربية</string>
+    <string name="language_english">English</string>
+
+    <!-- Auth Screen -->
+    <string name="auth_hero_desc">بيئة تعلّم الطباعة في Repeateck</string>
+    <string name="auth_logo_desc">شعار Repeateck</string>
+    <string name="auth_badge_academy">أكاديمية الطباعة</string>
+    <string name="auth_welcome_copy">أهلاً بك! طوّر سرعة الكتابة ودقّتها وإيقاعك بسلاسة عبر دروس فيديو قصيرة وموجّهة.</string>
+    <string name="auth_feature_lessons_title">دروس طباعة موجّهة</string>
+    <string name="auth_feature_lessons_desc">دروس فيديو واضحة خطوة بخطوة لوضعية اليد على صف الارتكاز وتمارين السرعة والدقة.</string>
+    <string name="auth_feature_offline_title">تدرّب في أي وقت دون إنترنت</string>
+    <string name="auth_feature_offline_desc">احفظ الدروس داخل Repeateck للتدريب دون اتصال. تبقى الفيديوهات داخل التطبيق ولا يمكن حفظها في معرض الصور.</string>
+    <string name="auth_feature_progress_title">تابع تقدّمك أولاً بأول</string>
+    <string name="auth_feature_progress_desc">أكمل من حيث توقفت واحصل على تنبيه فور نشر تمارين جديدة من مدربك.</string>
+    <string name="sign_in_with_google">تسجيل الدخول بحساب Google</string>
+    <string name="auth_error_missing_client_id">إعدادات تسجيل الدخول بحساب Google غير مكتملة</string>
+    <string name="auth_error_non_activity">تعذّر بدء تسجيل الدخول من هذه الشاشة</string>
+    <string name="auth_error_unexpected_cred">بيانات تسجيل الدخول غير متوقعة</string>
+    <string name="auth_error_failed">تعذّر تسجيل الدخول</string>
+
+    <!-- App Root & Navigation -->
+    <string name="nav_courses">الدورات</string>
+    <string name="nav_practice">تدريباتي</string>
+    <string name="nav_updates">التحديثات</string>
+    <string name="nav_studio">الاستوديو</string>
+    <string name="nav_admin">الإدارة</string>
+    <string name="cd_repeateck_logo">شعار Repeateck</string>
+    <string name="cd_account_profile">الملف الشخصي</string>
+    <string name="account_paused_title">الحساب موقوف مؤقتاً</string>
+    <string name="account_paused_body">تم إيقاف وصولك إلى Repeateck مؤقتاً من قِبل الإدارة.</string>
+    <string name="action_sign_out">تسجيل الخروج</string>
+    <string name="action_close">إغلاق</string>
+    <string name="action_cancel">إلغاء</string>
+    <string name="action_back">رجوع</string>
+    <string name="account_dialog_title">حسابك</string>
+    <string name="account_default_name">متعلّم Repeateck</string>
+    <string name="account_role_view_chip">الدور: %1$s • العرض: %2$s</string>
+    <string name="account_offline_note">تبقى الدروس المحفوظة للمشاهدة دون إنترنت داخل Repeateck لتتدرّب في أي مكان، ولا يمكن حفظها في معرض الهاتف أو مشاركتها.</string>
+
+    <!-- Roles, Statuses & Modes -->
+    <string name="role_student">طالب</string>
+    <string name="role_instructor">مدرّب</string>
+    <string name="role_admin">مدير</string>
+    <string name="status_active">نشط</string>
+    <string name="status_suspended">موقوف</string>
+    <string name="course_status_draft">مسودة</string>
+    <string name="course_status_published">منشورة</string>
+    <string name="course_status_archived">مؤرشفة</string>
+    <string name="drm_protected_stream">بث محمي</string>
+    <string name="drm_in_app_offline">دون إنترنت داخل التطبيق</string>
+    <string name="level_beginner">مبتدئ</string>
+    <string name="level_intermediate">متوسط</string>
+    <string name="level_advanced">متقدّم</string>
+    <string name="topic_homerow">صف الارتكاز</string>
+    <string name="topic_speed">السرعة</string>
+    <string name="topic_accuracy">الدقة</string>
+
+    <!-- Shared Course Cards & Offline Notice -->
+    <string name="category_all">الكل</string>
+    <string name="badge_guided">موجّهة</string>
+    <string name="cd_guided_course">دورة موجّهة داخل التطبيق</string>
+    <string name="cd_offline_practice">التدريب دون إنترنت داخل التطبيق</string>
+    <string name="offline_notice_title">تدرّب دون إنترنت داخل Repeateck</string>
+    <string name="offline_notice_body">احفظ الدروس للمشاهدة دون اتصال بالإنترنت. تعمل الفيديوهات داخل Repeateck فقط ولا يمكن حفظها في معرض الهاتف أو مشاركتها.</string>
+    <string name="course_meta_summary">%1$d دروس • %2$s • %3$s</string>
+    <string name="course_coach_by">المدرّب: %1$s</string>
+    <string name="course_percent_complete">مكتمل %1$d%%</string>
+    <string name="duration_hm">%1$d س %2$02d د</string>
+    <string name="duration_ms">%1$d د %2$02d ث</string>
+    <string name="duration_s">%1$d ث</string>
+    <string name="storage_zero_mb">0 م.ب</string>
+    <string name="storage_mb">%1$.1f م.ب</string>
+
+    <!-- Student Explore & My Practice -->
+    <string name="search_courses_hint">ابحث عن دورات الطباعة أو المدرّبين</string>
+    <string name="continue_welcome_title">أهلاً بعودتك، واصل التدريب!</string>
+    <string name="continue_lessons_progress">%1$d/%2$d دروس • %3$d%%</string>
+    <string name="cd_resume_course">متابعة الدورة</string>
+    <string name="empty_courses_title">لا توجد دورات منشورة بعد</string>
+    <string name="empty_courses_body">يمكن للمدرّبين والإدارة نشر دورات فيديو للطباعة من الاستوديو أو لوحة الإدارة.</string>
+    <string name="action_add_starter_courses">إضافة دورات الطباعة الأساسية</string>
+    <string name="tab_enrolled_count">دوراتي (%1$d)</string>
+    <string name="tab_offline_count">المحفوظة (%1$d)</string>
+    <string name="empty_enrolled_title">لم تنضم إلى أي دورة بعد</string>
+    <string name="empty_enrolled_body">اختر دورة طباعة من تبويب الدورات لتبدأ تتبّع تقدّمك.</string>
+    <string name="course_percent_completed">تم إكمال %1$d%%</string>
+    <string name="offline_storage_used">المساحة المستخدمة دون إنترنت</string>
+    <string name="empty_offline_title">لا توجد دروس محفوظة دون إنترنت</string>
+    <string name="empty_offline_body">افتح أي درس طباعة واضغط على «حفظ دون إنترنت» للتدريب في أي وقت. تبقى الفيديوهات داخل Repeateck ولا يمكن حفظها في المعرض.</string>
+    <string name="offline_fallback_course">دورة طباعة</string>
+    <string name="offline_lesson_label">الدرس: %1$s</string>
+    <string name="offline_status_saving">جارٍ الحفظ %1$d%%</string>
+    <string name="offline_status_preparing">جارٍ تجهيز التنزيل…</string>
+    <string name="offline_status_paused">توقّف التنزيل — اضغط لإعادة المحاولة</string>
+    <string name="offline_status_ready">جاهز دون إنترنت • %1$s</string>
+    <string name="offline_watched_ratio">شاهدت %1$s من %2$s</string>
+    <string name="cd_offline_ready_lesson">درس جاهز دون إنترنت</string>
+    <string name="cd_remove_offline_lesson">حذف الدرس المحفوظ</string>
+
+    <!-- Course Detail -->
+    <string name="course_details_title">تفاصيل الدورة</string>
+    <string name="course_coach_meta">المدرّب: %1$s • %2$d دروس</string>
+    <string name="course_progress_label">تقدّمك في الدورة</string>
+    <string name="course_progress_ratio">%1$d%% (%2$d/%3$d)</string>
+    <string name="cta_join_course">انضم إلى الدورة</string>
+    <string name="cta_continue_practice">واصل التدريب</string>
+    <string name="cta_start_first_lesson">ابدأ الدرس الأول</string>
+    <string name="lessons_header_count">الدروس (%1$d)</string>
+    <string name="lessons_preparing">يقوم المدرّب حالياً بإضافة الدروس.</string>
+    <string name="cd_completed">مكتمل</string>
+    <string name="cd_mark_completed">تحديد كمكتمل</string>
+    <string name="cd_saved_offline">محفوظ للمشاهدة دون إنترنت</string>
+    <string name="cd_save_offline">حفظ دون إنترنت داخل Repeateck</string>
+
+    <!-- Video Player -->
+    <string name="cd_back_to_course">العودة إلى الدورة</string>
+    <string name="badge_offline_ready">جاهز دون إنترنت</string>
+    <string name="player_video_unreachable">فيديو هذا الدرس غير متاح حالياً. يرجى إبلاغ المدرّب للتحقق من رابط الفيديو.</string>
+    <string name="action_completed">مكتمل</string>
+    <string name="action_mark_done">تمّ الدرس</string>
+    <string name="action_saved_offline">محفوظ</string>
+    <string name="action_save_offline">حفظ دون إنترنت</string>
+    <string name="playback_speed_label">سرعة التشغيل</string>
+    <string name="speed_multiplier">%1$sx</string>
+    <string name="lesson_default_summary">درس فيديو موجّه لتعلّم الطباعة.</string>
+    <string name="up_next_label">الدرس التالي</string>
+    <string name="cd_next_lesson">الدرس التالي</string>
+
+    <!-- Updates Screen -->
+    <string name="updates_alerts_title">تحديثات الدروس والتنبيهات</string>
+    <string name="updates_alerts_subtitle">احصل على تنبيهات فورية عند إضافة دروس طباعة ونصائح تدريب جديدة</string>
+    <string name="action_enable_phone_notifications">تفعيل إشعارات الهاتف</string>
+    <string name="action_send_course_update">إرسال تحديث للدورة</string>
+    <string name="empty_updates_title">لا توجد تحديثات بعد</string>
+    <string name="empty_updates_body">ستظهر هنا دروس الطباعة الجديدة وتحديات التدريب وملاحظات المدرّبين.</string>
+    <string name="badge_important_update">تحديث مهم</string>
+    <string name="badge_lesson_update">تحديث الدرس</string>
+    <string name="just_now">الآن</string>
+    <string name="announcement_meta">من %1$s • الفئة: %2$s</string>
+    <string name="dialog_send_update_title">إرسال تنبيه جديد</string>
+    <string name="field_update_title">عنوان التنبيه</string>
+    <string name="field_update_message">نص الرسالة</string>
+    <string name="label_priority">الأولوية</string>
+    <string name="priority_normal">عادي</string>
+    <string name="priority_urgent">عاجل</string>
+    <string name="label_audience">الجمهور</string>
+    <string name="audience_all">الجميع</string>
+    <string name="audience_students">الطلاب</string>
+    <string name="audience_instructors">المدرّبون</string>
+    <string name="label_related_course">الدورة المرتبطة (اختياري)</string>
+    <string name="audience_general">عام</string>
+    <string name="action_send_update">إرسال التحديث</string>
+
+    <!-- Instructor Studio -->
+    <string name="action_new_course">دورة جديدة</string>
+    <string name="action_starter_courses">الدورات الأساسية</string>
+    <string name="studio_empty_title">استوديو المدرّب</string>
+    <string name="studio_empty_body">أنشئ دورة طباعة جديدة أو أضف الدورات الأساسية الثلاث للبدء.</string>
+    <string name="studio_course_meta">%1$d دروس • %2$s</string>
+    <string name="action_lessons">الدروس</string>
+    <string name="action_publish">نشر</string>
+    <string name="action_unpublish">إلغاء النشر</string>
+    <string name="cd_delete_course">حذف الدورة</string>
+    <string name="dialog_create_course_title">إنشاء دورة طباعة</string>
+    <string name="field_course_title">عنوان الدورة</string>
+    <string name="field_course_subtitle">العنوان الفرعي</string>
+    <string name="field_course_overview">وصف الدورة</string>
+    <string name="label_topic_artwork">الموضوع وصورة الغلاف</string>
+    <string name="toggle_protect_video">حماية تشغيل الفيديو</string>
+    <string name="toggle_publish_immediately">نشر فوراً</string>
+    <string name="action_create">إنشاء</string>
+    <string name="dialog_manage_lessons_title">إدارة الدروس • %1$s</string>
+    <string name="label_existing_lessons">الدروس الحالية (%1$d)</string>
+    <string name="cd_remove_lesson">حذف الدرس</string>
+    <string name="label_add_new_lesson">إضافة درس جديد</string>
+    <string name="field_lesson_title">عنوان الدرس</string>
+    <string name="field_module">الوحدة</string>
+    <string name="field_practice_notes">ملاحظات التدريب</string>
+    <string name="field_video_url">رابط الفيديو (HLS / DASH / MP4)</string>
+    <string name="hint_video_url">https://storage.googleapis.com/exoplayer-test-media-0/BigBuckBunny_320x180.mp4</string>
+    <string name="field_license_url">رابط خادم الترخيص</string>
+    <string name="field_duration_sec">المدة (بالثواني)</string>
+    <string name="toggle_allow_offline">السماح بالحفظ دون إنترنت داخل التطبيق</string>
+    <string name="action_add_lesson">إضافة الدرس</string>
+
+    <!-- Admin Dashboard -->
+    <string name="admin_tab_overview">نظرة عامة</string>
+    <string name="admin_tab_courses">الدورات (%1$d)</string>
+    <string name="admin_tab_users">المستخدمون (%1$d)</string>
+    <string name="kpi_published">المنشورة</string>
+    <string name="kpi_users">المستخدمون</string>
+    <string name="kpi_updates">التحديثات</string>
+    <string name="admin_published_updates_header">التحديثات المنشورة</string>
+    <string name="admin_no_updates">لم تُنشر أي تحديثات بعد.</string>
+    <string name="cd_delete_update">حذف التحديث</string>
+    <string name="admin_no_courses">لا توجد دورات طباعة بعد. اضغط على «الدورات الأساسية» في النظرة العامة أو أنشئ دورة في الاستوديو.</string>
+    <string name="admin_user_you">%1$s (أنت)</string>
+    <string name="action_pause_user">إيقاف</string>
+    <string name="action_activate_user">تفعيل</string>
+
+    <!-- ViewModel & Background Messages -->
+    <string name="msg_joined_course">انضممت إلى %1$s — بالتوفيق في التدريب!</string>
+    <string name="msg_unable_to_enroll">تعذّر الانضمام إلى الدورة</string>
+    <string name="msg_progress_update_failed">تعذّر تحديث التقدّم</string>
+    <string name="msg_saving_offline">جارٍ حفظ «%1$s» للتدريب دون إنترنت…</string>
+    <string name="msg_offline_download_failed">تعذّر التنزيل دون إنترنت</string>
+    <string name="msg_removed_offline">تمت الإزالة من الدروس المحفوظة</string>
+    <string name="msg_course_created">تم إنشاء الدورة</string>
+    <string name="msg_course_create_failed">تعذّر إنشاء الدورة</string>
+    <string name="msg_course_marked_status">تم تغيير حالة الدورة إلى %1$s</string>
+    <string name="msg_status_update_failed">تعذّر تحديث الحالة</string>
+    <string name="msg_course_removed">تم حذف الدورة</string>
+    <string name="msg_delete_failed">تعذّر الحذف</string>
+    <string name="msg_lesson_added">تمت إضافة الدرس إلى %1$s</string>
+    <string name="msg_lesson_add_failed">تعذّر إضافة الدرس</string>
+    <string name="msg_lesson_deleted">تم حذف الدرس</string>
+    <string name="msg_user_role_updated">تم تغيير دور المستخدم إلى %1$s</string>
+    <string name="msg_user_update_failed">تعذّر تحديث بيانات المستخدم</string>
+    <string name="msg_alerts_enabled">تم تفعيل تنبيهات الدروس</string>
+    <string name="msg_alerts_muted">تم كتم تنبيهات الدروس</string>
+    <string name="msg_broadcast_sent">تم إرسال التحديث</string>
+    <string name="msg_broadcast_failed">تعذّر إرسال التحديث</string>
+    <string name="msg_announcement_removed">تم حذف التحديث</string>
+    <string name="msg_remove_failed">تعذّرت الإزالة</string>
+    <string name="msg_starter_seeded">تم نشر %1$d دورات طباعة أساسية</string>
+    <string name="msg_starter_already_live">دورات الطباعة الأساسية منشورة بالفعل</string>
+    <string name="msg_seeding_failed">تعذّرت إضافة الدورات الأساسية</string>
+    <string name="msg_sync_failed">تعذّرت مزامنة البيانات</string>
+    <string name="msg_system_alerts_enabled">تم تفعيل إشعارات الدروس</string>
+    <string name="msg_system_alerts_denied">تم رفض إذن الإشعارات؛ ستبقى التنبيهات ظاهرة في تبويب التحديثات</string>
+    <string name="msg_offline_disabled_for_lesson">الحفظ دون إنترنت غير متاح لهذا الدرس.</string>
+    <string name="msg_video_url_empty">رابط فيديو الدرس فارغ.</string>
+    <string name="default_instructor_name">مدرّب</string>
+    <string name="default_coach_name">مدرّب Repeateck</string>
+    <string name="default_admin_name">إدارة Repeateck</string>
+    <string name="notif_course_prefix">%1$s • %2$s</string>
+    <string name="topic_basics">الأساسيات</string>
+    <string name="topic_typing">الطباعة</string>
+    <string name="course_category_level">%1$s • %2$s</string>
+    <string name="drm_duration_summary">%1$s • %2$s</string>
+    <string name="default_module_title">الوحدة 1</string>
+
+    <!-- Enrollment Control (Phase 3) -->
+    <string name="enrollment_mode_label">نظام التسجيل</string>
+    <string name="enrollment_mode_auto">تسجيل تلقائي</string>
+    <string name="enrollment_mode_approval">يتطلب موافقة</string>
+    <string name="enrollment_mode_auto_hint">ينضم الطلاب مباشرة عند الضغط على الانضمام للدورة.</string>
+    <string name="enrollment_mode_approval_hint">يرسل الطلاب طلب انضمام وتقوم بالموافقة عليه أولاً.</string>
+    <string name="badge_approval_required">بموافقة المدرّب</string>
+    <string name="cta_request_join">طلب الانضمام</string>
+    <string name="cta_pending_approval">الطلب قيد المراجعة</string>
+    <string name="cta_cancel_request">إلغاء طلب الانضمام</string>
+    <string name="cta_request_again">إعادة إرسال طلب الانضمام</string>
+    <string name="approval_pending_notice">تم إرسال طلب انضمامك إلى المدرّب. ستُفتح الدروس فور الموافقة على طلبك.</string>
+    <string name="approval_rejected_notice">تم رفض طلب انضمامك السابق. يمكنك إرسال طلب جديد إذا أردت الانضمام.</string>
+    <string name="approval_locked_lessons">تُفتح الدروس بعد الموافقة على طلب انضمامك.</string>
+    <string name="cd_lesson_locked">الدرس مقفل حتى تتم الموافقة</string>
+    <string name="action_edit_course">تعديل</string>
+    <string name="action_requests">الطلبات</string>
+    <string name="dialog_edit_course_title">تعديل إعدادات الدورة</string>
+    <string name="action_save_changes">حفظ</string>
+    <string name="dialog_requests_title">طلبات الانضمام • %1$s</string>
+    <string name="requests_empty">لا توجد طلبات انضمام من الطلاب بعد.</string>
+    <string name="request_status_pending">قيد الانتظار</string>
+    <string name="request_status_approved">مقبول</string>
+    <string name="request_status_rejected">مرفوض</string>
+    <string name="action_approve">قبول</string>
+    <string name="action_reject">رفض</string>
+    <string name="msg_course_updated">تم تحديث إعدادات الدورة</string>
+    <string name="msg_course_update_failed">تعذّر تحديث الدورة</string>
+    <string name="msg_request_sent">تم إرسال طلب الانضمام إلى المدرّب</string>
+    <string name="msg_request_failed">تعذّر إرسال طلب الانضمام</string>
+    <string name="msg_request_cancelled">تم إلغاء طلب الانضمام</string>
+    <string name="msg_request_approved">تم قبول %1$s</string>
+    <string name="msg_request_rejected">تم رفض %1$s</string>
+    <string name="msg_request_action_failed">تعذّر تحديث طلب الانضمام</string>
+
+    <!-- Content Protection & Device Limits (Phase 4) -->
+    <string name="player_watermark_desc">علامة حماية مشغّل الدرس</string>
+    <string name="security_status_title">حماية الجهاز</string>
+    <string name="security_safe_device">بيئة جهاز موثوقة</string>
+    <string name="security_aes_active">التخزين دون إنترنت مشفّر (AES-256)</string>
+    <string name="security_root_detected_title">التشغيل مقيّد على جهاز مفتوح الصلاحيات</string>
+    <string name="security_root_detected_body">لحماية محتوى المدرّبين، يتوقف تشغيل الفيديو والحفظ دون إنترنت على الأجهزة التي تحتوي على صلاحيات الروت.</string>
+    <string name="security_emulator_blocked_title">التشغيل مقيّد على المحاكي</string>
+    <string name="security_emulator_blocked_body">يرجى فتح Repeateck على هاتف أو جهاز لوحي يعمل بنظام أندرويد لمشاهدة دروس الدورة المحمية.</string>
+    <string name="security_emulator_debug_notice">تم اكتشاف محاكي • مسموح في نسخة الاختبار ويُمنع في النسخة النهائية.</string>
+    <string name="msg_download_blocked_security">تم إيقاف الحفظ دون إنترنت على هذا الجهاز لحماية المحتوى.</string>
+    <string name="device_limit_title">تم الوصول للحد الأقصى للأجهزة (%1$d/2)</string>
+    <string name="device_limit_body">يمكن لكل حساب في Repeateck العمل على جهازين كحد أقصى. ألغِ ربط أحد الأجهزة السابقة أدناه للمتابعة على هذا الجهاز.</string>
+    <string name="registered_devices_title">الأجهزة المسجّلة (%1$d/2)</string>
+    <string name="device_current_badge">هذا الجهاز</string>
+    <string name="device_last_active">نشط • %1$s</string>
+    <string name="device_remove">إلغاء الربط</string>
+    <string name="action_refresh_devices">إعادة الفحص</string>
+    <string name="msg_device_removed">تم إلغاء ربط الجهاز من حسابك</string>
+    <string name="msg_device_remove_failed">تعذّر إلغاء ربط الجهاز</string>
+    <string name="msg_device_sync_failed">تعذّر التحقق من الأجهزة المسجّلة</string>
+    <string name="admin_devices_action">الأجهزة</string>
+    <string name="admin_user_devices_title">الأجهزة • %1$s</string>
+    <string name="admin_no_devices">لا توجد أجهزة مسجّلة لهذا المستخدم بعد.</string>
+
+    <!-- Email Auth & User Management (Phase 5) -->
+    <string name="auth_or_divider">أو</string>
+    <string name="auth_tab_sign_in">تسجيل الدخول</string>
+    <string name="auth_tab_create_account">إنشاء حساب</string>
+    <string name="field_full_name">الاسم الكامل</string>
+    <string name="field_email">البريد الإلكتروني</string>
+    <string name="field_password">كلمة المرور</string>
+    <string name="cd_show_password">إظهار كلمة المرور</string>
+    <string name="cd_hide_password">إخفاء كلمة المرور</string>
+    <string name="action_sign_in_email">تسجيل الدخول بالبريد</string>
+    <string name="action_create_account">إنشاء حساب طالب</string>
+    <string name="action_forgot_password">نسيت كلمة المرور؟</string>
+    <string name="dialog_reset_password_title">إعادة تعيين كلمة المرور</string>
+    <string name="dialog_reset_password_body">أدخل البريد الإلكتروني لحسابك في Repeateck وسنرسل لك رابطاً لإعادة تعيين كلمة المرور.</string>
+    <string name="action_send_reset_link">إرسال رابط التعيين</string>
+    <string name="auth_error_invalid_email">يرجى إدخال بريد إلكتروني صحيح.</string>
+    <string name="auth_error_short_password">يجب أن تكون كلمة المرور 6 أحرف على الأقل.</string>
+    <string name="auth_error_name_required">يرجى إدخال اسمك الكامل.</string>
+    <string name="auth_error_wrong_credentials">البريد الإلكتروني أو كلمة المرور غير صحيحة.</string>
+    <string name="auth_error_email_in_use">يوجد حساب مسجّل بهذا البريد الإلكتروني بالفعل.</string>
+    <string name="auth_error_email_disabled">تسجيل الدخول بالبريد وكلمة المرور غير مفعّل في Firebase Authentication بعد.</string>
+    <string name="auth_error_too_many_requests">محاولات كثيرة متتالية. يرجى الانتظار لحظة ثم المحاولة مجدداً.</string>
+    <string name="auth_error_user_disabled">تم تعطيل هذا الحساب.</string>
+    <string name="msg_password_reset_sent">تم إرسال رابط إعادة تعيين كلمة المرور إلى %1$s. تحقّق من البريد الوارد أو الرسائل غير المرغوب فيها.</string>
+    <string name="action_delete_user">حذف المستخدم</string>
+    <string name="dialog_delete_user_title">حذف حساب المستخدم؟</string>
+    <string name="dialog_delete_user_body">هل تريد حذف %1$s (%2$s) من Repeateck؟ سيتم حذف ملفه الشخصي وتسجيلاته في الدورات وتقدّمه في الدروس وأجهزته المسجّلة نهائياً.</string>
+    <string name="action_delete">حذف</string>
+    <string name="msg_user_deleted">تم حذف المستخدم %1$s</string>
+    <string name="msg_user_delete_failed">تعذّر حذف المستخدم</string>
+    <string name="email_verify_title">تأكيد بريدك الإلكتروني</string>
+    <string name="email_verify_body">بريدك الإلكتروني (%1$s) غير مؤكّد بعد. اضغط على رابط التحقق المرسل إلى بريدك لتفعيل صلاحيات الإدارة الكاملة.</string>
+    <string name="action_send_verification">إرسال رابط التحقق</string>
+    <string name="action_refresh_verification">تم التحقق • تحديث</string>
+    <string name="msg_verification_sent">تم إرسال رابط التحقق إلى %1$s. افتح الرابط ثم اضغط تحديث.</string>
+    <string name="msg_verification_confirmed">تم تأكيد البريد الإلكتروني وتحديث صلاحيات الحساب!</string>
+    <string name="msg_verification_still_pending">لا يزال البريد غير مؤكّد. يرجى فتح الرابط في بريدك الوارد أولاً.</string>
+</resources>

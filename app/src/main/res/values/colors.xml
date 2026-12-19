@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="repeateck_blue">#FF0D70CE</color>
+    <color name="repeateck_sky">#FF2198F0</color>
+    <color name="repeateck_surface">#FFFAF9F6</color>
+    <color name="repeateck_icon_bg">#FFFAF9F6</color>
+    <color name="repeateck_ink">#FF0F172A</color>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+</resources>
