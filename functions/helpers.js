@@ -24,6 +24,30 @@ function shouldNotifyUserForAudience(userData, targetAudience, authorId) {
   return false;
 }
 
+/**
+ * Push targeting (22 Dec 2026): recipientIds snapshot wins when
+ * present. Legacy announcements: a courseId limits push to students
+ * enrolled in that course; otherwise audience role decides.
+ */
+function isAnnouncementRecipient(userData, announcement, enrolledStudentIds) {
+  if (!announcement || typeof announcement !== "object") return false;
+  if (Array.isArray(announcement.recipientIds)) {
+    const uid = userData && userData.uid;
+    if (!uid || !announcement.recipientIds.includes(uid)) return false;
+    // Still respect active/notifications/token/sender checks.
+    return shouldNotifyUserForAudience(userData, "all", announcement.authorId);
+  }
+  if (typeof announcement.courseId === "string" && announcement.courseId) {
+    const uid = userData && userData.uid;
+    if (!uid || !enrolledStudentIds || !enrolledStudentIds.has(uid)) return false;
+    return shouldNotifyUserForAudience(userData, "students", announcement.authorId) ||
+      (userData.role !== "student" &&
+        shouldNotifyUserForAudience(userData, "all", announcement.authorId));
+  }
+  return shouldNotifyUserForAudience(
+    userData, announcement.targetAudience, announcement.authorId);
+}
+
 function buildAnnouncementNotificationPayload(announcement, announcementId = "") {
   const safeTitle = String(announcement?.title || "Repeateck Lesson Update").slice(0, 120);
   const courseTitle = typeof announcement?.courseTitle === "string"
@@ -132,6 +156,7 @@ module.exports = {
   DATABASE_ID,
   UPDATES_CHANNEL_ID,
   shouldNotifyUserForAudience,
+  isAnnouncementRecipient,
   buildAnnouncementNotificationPayload,
   buildNewJoinRequestPayload,
   buildEnrollmentDecisionPayload,

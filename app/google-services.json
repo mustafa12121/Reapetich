@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "551678343119",
+    "project_id": "repeateck",
+    "storage_bucket": "repeateck.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:551678343119:android:27231edaf8131545a904ba",
+        "android_client_info": {
+          "package_name": "com.repeateck.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "551678343119-62td6msct7hsmieisgp3qh726acf6078.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.repeateck.app",
+            "certificate_hash": "5cd4c72866b428b01392b8af727d7333dbec0d67"
+          }
+        },
+        {
+          "client_id": "551678343119-pb2krp1ukluvjc9cfmfr3t0v1377i6us.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCwHc8U4ZZu7MlwjNdEuhTiqW98LdwcQ74"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "551678343119-pb2krp1ukluvjc9cfmfr3t0v1377i6us.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

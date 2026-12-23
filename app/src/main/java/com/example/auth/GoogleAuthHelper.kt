@@ -192,7 +192,7 @@ fun onGoogleSignInClicked(
             onAuthCancelled()
         } catch (e: Exception) {
             Log.e("Auth", "Google Sign-In failed", e)
-            onAuthError(e.localizedMessage ?: loc.getString(R.string.auth_error_failed))
+            onAuthError(loc.getString(R.string.auth_error_failed))
         }
     }
 }
@@ -353,7 +353,7 @@ fun mapFirebaseAuthError(context: Context, error: Exception): String {
         "ERROR_WEAK_PASSWORD" -> loc.getString(R.string.auth_error_short_password)
         "ERROR_TOO_MANY_REQUESTS" -> loc.getString(R.string.auth_error_too_many_requests)
         "ERROR_USER_DISABLED" -> loc.getString(R.string.auth_error_user_disabled)
-        else -> error.localizedMessage ?: loc.getString(R.string.auth_error_failed)
+        else -> loc.getString(R.string.auth_error_failed)
     }
 }
 

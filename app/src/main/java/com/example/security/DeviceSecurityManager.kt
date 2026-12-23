@@ -83,14 +83,12 @@ class DeviceSecurityManager(private val context: Context) {
     }
 
     private fun checkWhichSu(): Boolean {
-        var process: Process? = null
-        return runCatching {
-            process = Runtime.getRuntime().exec(arrayOf("/system/xbin/which", "su"))
-            val output = process?.inputStream?.bufferedReader()?.readText().orEmpty()
-            output.isNotBlank()
-        }.getOrDefault(false).also {
-            runCatching { process?.destroy() }
-        }
+        // Item 31: this used to exec `which su` and readText() with no
+        // timeout, on the main thread (ViewModel construction during
+        // composition). If that process ever stalled, the whole UI
+        // froze. The su-path file checks above cover root detection
+        // without spawning a process, so do not exec anything here.
+        return false
     }
 
     companion object {

@@ -12,7 +12,7 @@ const {
 } = require("firebase-functions/v2/firestore");
 const {
   DATABASE_ID,
-  shouldNotifyUserForAudience,
+  isAnnouncementRecipient,
   buildAnnouncementNotificationPayload,
   buildNewJoinRequestPayload,
   buildEnrollmentDecisionPayload,
@@ -59,16 +59,21 @@ exports.sendAnnouncementPush = onDocumentCreated(
       .where("notificationsEnabled", "==", true)
       .get();
 
+    // Legacy course announcements (no recipientIds snapshot): push
+    // only to students enrolled in that course.
+    let enrolledStudentIds = null;
+    if (!Array.isArray(announcement.recipientIds) &&
+        typeof announcement.courseId === "string" && announcement.courseId) {
+      const enrolledSnap = await db.collectionGroup("enrollments")
+        .where("courseId", "==", announcement.courseId).get();
+      enrolledStudentIds = new Set(
+        enrolledSnap.docs.map((d) => d.data().userId).filter(Boolean));
+    }
+
     const targets = [];
     for (const doc of usersSnap.docs) {
-      const userData = doc.data();
-      if (
-        shouldNotifyUserForAudience(
-          userData,
-          announcement.targetAudience,
-          announcement.authorId
-        )
-      ) {
+      const userData = { ...doc.data(), uid: doc.data().uid || doc.id };
+      if (isAnnouncementRecipient(userData, announcement, enrolledStudentIds)) {
         targets.push({ uid: doc.id, token: userData.fcmToken.trim() });
       }
     }

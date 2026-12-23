@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.OfflinePin
+import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material.icons.filled.Verified
 import androidx.compose.material3.Card
@@ -36,6 +37,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
@@ -53,6 +57,10 @@ fun courseCoverRes(coverKey: String): Int = when (coverKey) {
     else -> R.drawable.img_course_homerow_1796884127669
 }
 
+/** Cover model for Coil: cover image URL/URI when set, else bundled artwork. */
+fun courseCoverModel(course: Course): Any =
+    course.coverUrl.trim().ifBlank { courseCoverRes(course.coverKey) }
+
 @Composable
 fun localizedLevelLabel(level: String): String = when (level.lowercase(Locale.ROOT)) {
     "beginner" -> stringResource(R.string.level_beginner)
@@ -63,12 +71,25 @@ fun localizedLevelLabel(level: String): String = when (level.lowercase(Locale.RO
 
 @Composable
 fun localizedCategoryLabel(category: String): String = when (category.lowercase(Locale.ROOT)) {
-    "basics" -> stringResource(R.string.topic_basics)
-    "home row" -> stringResource(R.string.topic_homerow)
-    "speed" -> stringResource(R.string.topic_speed)
-    "accuracy" -> stringResource(R.string.topic_accuracy)
-    "typing" -> stringResource(R.string.topic_typing)
+    "general" -> stringResource(R.string.category_general)
+    "typing", "touch typing" -> stringResource(R.string.topic_typing)
+    "computer basics" -> stringResource(R.string.category_computer_basics)
+    "programming" -> stringResource(R.string.category_programming)
+    "office", "office skills" -> stringResource(R.string.category_office)
+    "security" -> stringResource(R.string.category_security)
+    "networks", "networking" -> stringResource(R.string.category_networks)
     else -> category
+}
+
+@Composable
+fun localizedCoverLabel(coverKey: String): String = when (coverKey.lowercase(Locale.ROOT)) {
+    "homerow" -> stringResource(R.string.cover_homerow)
+    "speed" -> stringResource(R.string.cover_speed)
+    "accuracy" -> stringResource(R.string.cover_accuracy)
+    "compose" -> stringResource(R.string.cover_compose)
+    "security" -> stringResource(R.string.cover_security)
+    "cloud" -> stringResource(R.string.cover_cloud)
+    else -> coverKey
 }
 
 @Composable
@@ -85,6 +106,54 @@ fun formatDuration(seconds: Long): String {
         stringResource(R.string.duration_s, secs)
     }
 }
+
+/** SDG price like the reference app: 29000 -> "29 ألف ج.س" / "29K SDG". */
+@Composable
+fun formatPriceSdg(amountSdg: Long): String {
+    val safe = amountSdg.coerceAtLeast(0L)
+    return when {
+        safe == 0L -> stringResource(R.string.price_free)
+        safe >= 1000L && safe % 1000L == 0L ->
+            stringResource(R.string.price_sdg_thousands, safe / 1000L)
+        else -> stringResource(R.string.price_sdg, safe)
+    }
+}
+
+/**
+ * Course price with discount (Mustafa 22 Dec 2026): when the course has a
+ * discount, the ORIGINAL price is shown crossed out (muted, strikethrough)
+ * with the NEW discounted price under it (bold, primary). No discount or
+ * free course: single price as before. priceSdg is the original price;
+ * discountedPriceSdg is what checkout charges.
+ */
+@Composable
+fun CoursePriceText(
+    course: Course,
+    modifier: Modifier = Modifier,
+    newPriceStyle: TextStyle = MaterialTheme.typography.titleMedium,
+    horizontalAlignment: Alignment.Horizontal = Alignment.Start,
+) {
+    Column(modifier = modifier, horizontalAlignment = horizontalAlignment) {
+        if (!course.isFree && course.safeDiscountPercent > 0L && course.priceSdg > 0L) {
+            Text(
+                text = formatPriceSdg(course.priceSdg),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textDecoration = TextDecoration.LineThrough,
+            )
+        }
+        Text(
+            text = formatPriceSdg(course.discountedPriceSdg),
+            style = newPriceStyle,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.primary,
+        )
+    }
+}
+
+@Composable
+fun formatPriceUsd(amountUsdCents: Long): String =
+    stringResource(R.string.price_usd, amountUsdCents.coerceAtLeast(0L) / 100.0)
 
 @Composable
 fun formatBytes(bytes: Long): String {
@@ -167,6 +236,7 @@ fun CourseCatalogCard(
     enrollment: Enrollment?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenTrainer: ((String) -> Unit)? = null,
 ) {
     val localizedCategory = localizedCategoryLabel(course.category)
     val localizedLevel = localizedLevelLabel(course.level)
@@ -189,7 +259,7 @@ fun CourseCatalogCard(
                     .height(160.dp)
             ) {
                 AsyncImage(
-                    model = courseCoverRes(course.coverKey),
+                    model = courseCoverModel(course),
                     contentDescription = course.title,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize()
@@ -214,16 +284,34 @@ fun CourseCatalogCard(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Surface(
-                        shape = RoundedCornerShape(50),
-                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f)
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(
-                            text = localizedCategory,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                        )
+                        Surface(
+                            shape = RoundedCornerShape(50),
+                            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f)
+                        ) {
+                            Text(
+                                text = localizedCategory,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                            )
+                        }
+                        if (course.safeDiscountPercent > 0L) {
+                            Surface(
+                                shape = RoundedCornerShape(50),
+                                color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.96f)
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.badge_discount, course.safeDiscountPercent),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onTertiaryContainer,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                )
+                            }
+                        }
                     }
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -294,12 +382,20 @@ fun CourseCatalogCard(
                         modifier = Modifier.size(18.dp)
                     )
                     Text(
-                        text = stringResource(
-                            R.string.course_meta_summary,
-                            course.lectureCount,
-                            durationLabel,
-                            localizedLevel
-                        ),
+                        text = if (course.totalDurationSec > 0L) {
+                            stringResource(
+                                R.string.course_meta_summary,
+                                course.lectureCount,
+                                durationLabel,
+                                localizedLevel
+                            )
+                        } else {
+                            stringResource(
+                                R.string.course_meta_no_duration,
+                                course.lectureCount,
+                                localizedLevel
+                            )
+                        },
                         style = MaterialTheme.typography.labelSmall,
                         color = PureWhite.copy(alpha = 0.95f)
                     )
@@ -333,7 +429,15 @@ fun CourseCatalogCard(
                     Text(
                         text = stringResource(R.string.course_coach_by, course.instructorName),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.primary
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = if (onOpenTrainer != null && course.instructorId.isNotBlank()) {
+                            Modifier
+                                .testTag("course_trainer_${course.id}")
+                                .clickable { onOpenTrainer(course.instructorId) }
+                                .padding(vertical = 4.dp)
+                        } else {
+                            Modifier
+                        }
                     )
                     if (enrollment != null) {
                         Text(
@@ -353,6 +457,83 @@ fun CourseCatalogCard(
                         color = MaterialTheme.colorScheme.secondary,
                         trackColor = MaterialTheme.colorScheme.surfaceVariant
                     )
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = if (course.totalDurationSec > 0L) {
+                            stringResource(
+                                R.string.course_meta_summary,
+                                course.lectureCount,
+                                durationLabel,
+                                localizedLevel
+                            )
+                        } else {
+                            stringResource(
+                                R.string.course_meta_no_duration,
+                                course.lectureCount,
+                                localizedLevel
+                            )
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    // Enrolled-student count, visible to everyone
+                    // (including 0 so new courses show it too).
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        modifier = Modifier.testTag("course_students_${course.id}")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.People,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Text(
+                            text = stringResource(
+                                R.string.course_students_count,
+                                course.studentsCount.coerceAtLeast(0L)
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+                Column(horizontalAlignment = Alignment.Start) {
+                    if (!course.isFree && course.safeDiscountPercent > 0L && course.priceSdg > 0L) {
+                        Text(
+                            text = formatPriceSdg(course.priceSdg),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textDecoration = TextDecoration.LineThrough,
+                            modifier = Modifier.padding(start = 14.dp, bottom = 2.dp)
+                        )
+                    }
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = if (course.isFree) {
+                            MaterialTheme.colorScheme.secondaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.primary
+                        }
+                    ) {
+                        Text(
+                            text = formatPriceSdg(course.discountedPriceSdg),
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = if (course.isFree) {
+                                MaterialTheme.colorScheme.onSecondaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.onPrimary
+                            },
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
+                        )
+                    }
                 }
             }
         }

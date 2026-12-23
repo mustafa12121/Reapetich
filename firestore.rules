@@ -37,6 +37,15 @@ service cloud.firestore {
              (isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
     }
 
+    // Orders manager (item 33): paid-course orders ONLY. No users,
+    // courses, categories, coupons or announcements management.
+    function isOrdersManager() {
+      return isSignedIn() &&
+             exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'orders_manager' &&
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.status == 'active';
+    }
+
     function isInstructor() {
       return isSignedIn() &&
              exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
@@ -54,12 +63,47 @@ service cloud.firestore {
              data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100 &&
              (!('email' in data) || (data.email is string && data.email.size() <= 150)) &&
              (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 500)) &&
-             data.role in ['student', 'instructor', 'admin'] &&
+             (!('phone' in data) || (data.phone is string && data.phone.size() <= 20)) &&
+             (!('bio' in data) || (data.bio is string && data.bio.size() <= 300)) &&
+             data.role in ['student', 'instructor', 'admin', 'orders_manager'] &&
              data.status in ['active', 'suspended'] &&
              data.notificationsEnabled is bool &&
              (!('fcmToken' in data) || (data.fcmToken is string && data.fcmToken.size() <= 500)) &&
+             (!('announcementsLastSeenAt' in data) || data.announcementsLastSeenAt == null || data.announcementsLastSeenAt is timestamp) &&
              isValidTimestamp(data.createdAt) &&
              isValidTimestamp(data.updatedAt);
+    }
+
+    // Public-safe trainer profile: name/photo/bio/role ONLY. Never
+    // email, phone, fcmToken or other private account fields.
+    function isValidPublicProfile(data) {
+      return data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100 &&
+             (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 500)) &&
+             (!('bio' in data) || (data.bio is string && data.bio.size() <= 300)) &&
+             data.role in ['student', 'instructor', 'admin', 'orders_manager'] &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    // Discount coupon: document id is the uppercase code (unique).
+    // courseIds empty = all courses; expiresAt absent = no expiry;
+    // usageLimit 0/absent = unlimited.
+    function isValidCoupon(data, couponId) {
+      return data.code == couponId &&
+             data.code.matches('^[A-Z0-9_-]{3,40}$') &&
+             data.discountPercent is int &&
+             data.discountPercent >= 1 && data.discountPercent <= 100 &&
+             data.active is bool &&
+             (!('courseId' in data) || data.courseId == null ||
+               (data.courseId is string && data.courseId.size() <= 128)) &&
+             (!('courseIds' in data) || (data.courseIds is list && data.courseIds.size() <= 100)) &&
+             (!('expiresAt' in data) || data.expiresAt == null || data.expiresAt is timestamp) &&
+             (!('usageLimit' in data) || (data.usageLimit is int &&
+               data.usageLimit >= 0 && data.usageLimit <= 1000000)) &&
+             (!('usedCount' in data) || (data.usedCount is int && data.usedCount >= 0)) &&
+             data.keys().hasOnly(['code', 'discountPercent', 'active', 'courseId',
+               'courseIds', 'expiresAt', 'usageLimit', 'usedCount',
+               'createdAt', 'updatedAt']);
     }
 
     function isValidDevice(data) {
@@ -82,12 +126,26 @@ service cloud.firestore {
              data.subtitle is string && data.subtitle.size() <= 240 &&
              data.description is string && data.description.size() <= 2000 &&
              data.category is string && data.category.size() >= 1 && data.category.size() <= 60 &&
-             data.level in ['Beginner', 'Intermediate', 'Advanced'] &&
+             (!('categoryId' in data) || (data.categoryId is string && data.categoryId.size() <= 128)) &&
+             data.level is string && data.level.size() >= 1 && data.level.size() <= 40 &&
+             (!('tags' in data) || (data.tags is list && data.tags.size() <= 20)) &&
              data.coverKey in ['compose', 'security', 'cloud', 'homerow', 'speed', 'accuracy'] &&
+             (!('coverUrl' in data) || (data.coverUrl is string && data.coverUrl.size() <= 2000)) &&
              data.instructorId is string && data.instructorId.size() >= 1 && data.instructorId.size() <= 128 &&
              data.instructorName is string && data.instructorName.size() >= 1 && data.instructorName.size() <= 100 &&
              data.status in ['draft', 'published', 'archived'] &&
              (!('enrollmentMode' in data) || data.enrollmentMode in ['auto', 'approval']) &&
+             (!('englishTitle' in data) || (data.englishTitle is string && data.englishTitle.size() <= 120)) &&
+             (!('priceSdg' in data) || (data.priceSdg is int && data.priceSdg >= 0 && data.priceSdg <= 100000000)) &&
+             (!('priceUsdCents' in data) || (data.priceUsdCents is int && data.priceUsdCents >= 0 && data.priceUsdCents <= 10000000)) &&
+             (!('discountPercent' in data) || (data.discountPercent is int && data.discountPercent >= 0 && data.discountPercent <= 90)) &&
+             (!('studentsCount' in data) || (data.studentsCount is int && data.studentsCount >= 0)) &&
+             (!('rating' in data) || (data.rating is number && data.rating >= 0 && data.rating <= 5)) &&
+             (!('ratingCount' in data) || (data.ratingCount is int && data.ratingCount >= 0)) &&
+             (!('ratingSum' in data) || (data.ratingSum is int && data.ratingSum >= 0)) &&
+             (!('certificateAvailable' in data) || data.certificateAvailable is bool) &&
+             (!('certificateLocalPriceSdg' in data) || (data.certificateLocalPriceSdg is int && data.certificateLocalPriceSdg >= 0)) &&
+             (!('certificateIntlPriceSdg' in data) || (data.certificateIntlPriceSdg is int && data.certificateIntlPriceSdg >= 0)) &&
              data.drmProtected is bool &&
              data.lectureCount is int && data.lectureCount >= 0 && data.lectureCount <= 500 &&
              data.totalDurationSec is int && data.totalDurationSec >= 0 && data.totalDurationSec <= 3600000 &&
@@ -115,10 +173,17 @@ service cloud.firestore {
              data.summary is string && data.summary.size() <= 1000 &&
              data.moduleTitle is string && data.moduleTitle.size() >= 1 && data.moduleTitle.size() <= 100 &&
              data.orderIndex is int && data.orderIndex >= 0 && data.orderIndex <= 500 &&
-             data.videoUrl is string && data.videoUrl.size() >= 8 && data.videoUrl.size() <= 1000 &&
+             (!('contentType' in data) || data.contentType in ['video', 'text', 'exercise']) &&
+             (!('textBody' in data) || (data.textBody is string && data.textBody.size() <= 20000)) &&
+             (!('coverUrl' in data) || (data.coverUrl is string && data.coverUrl.size() <= 2000)) &&
+             data.videoUrl is string && data.videoUrl.size() <= 1000 &&
+             // Video lessons need a URL; text/exercise lessons have none.
+             ((!('contentType' in data) || data.contentType == 'video') ? data.videoUrl.size() >= 8 : data.videoUrl.size() == 0) &&
              (!('drmLicenseUrl' in data) || (data.drmLicenseUrl is string && data.drmLicenseUrl.size() <= 1000)) &&
              data.drmScheme in ['widevine', 'aes_vault'] &&
-             data.durationSec is int && data.durationSec >= 1 && data.durationSec <= 86400 &&
+             // Duration is probed from the video itself; 0 = not yet known,
+             // and always 0 for text/exercise lessons.
+             data.durationSec is int && data.durationSec >= 0 && data.durationSec <= 86400 &&
              data.allowOfflineVault is bool &&
              isValidTimestamp(data.createdAt) &&
              isValidTimestamp(data.updatedAt);
@@ -132,6 +197,8 @@ service cloud.firestore {
              data.totalLecturesCount is int && data.totalLecturesCount >= 0 && data.totalLecturesCount <= 500 &&
              data.progressPercent is int && data.progressPercent >= 0 && data.progressPercent <= 100 &&
              (!('lastLectureId' in data) || (data.lastLectureId is string && data.lastLectureId.size() <= 128)) &&
+             (!('studentsCounted' in data) || data.studentsCounted is bool) &&
+             (!('sourceOrderId' in data) || data.sourceOrderId == null || (data.sourceOrderId is string && data.sourceOrderId.size() <= 128)) &&
              isValidTimestamp(data.createdAt) &&
              isValidTimestamp(data.updatedAt);
     }
@@ -157,9 +224,54 @@ service cloud.firestore {
              data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 100 &&
              data.priority in ['normal', 'urgent'] &&
              data.targetAudience in ['all', 'students', 'instructors'] &&
+             // Recipient snapshot: only these users may read it.
+             (!('recipientIds' in data) || (data.recipientIds is list && data.recipientIds.size() >= 1 && data.recipientIds.size() <= 10000)) &&
              data.published is bool &&
              isValidTimestamp(data.createdAt) &&
              isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidCategory(data) {
+      return data.name is string && data.name.size() >= 1 && data.name.size() <= 60 &&
+             (!('nameAr' in data) || (data.nameAr is string && data.nameAr.size() <= 60)) &&
+             (!('sortOrder' in data) || (data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 4102444800)) &&
+             data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    // Course instructor/admin check for cascade deletes of a course's
+    // per-student documents. The course doc still exists while the cascade
+    // runs (it is deleted last).
+    function canManageCourse(courseId) {
+      return isAdmin() ||
+             (exists(/databases/$(database)/documents/courses/$(courseId)) &&
+              get(/databases/$(database)/documents/courses/$(courseId)).data.instructorId == request.auth.uid);
+    }
+
+    // Course rating (item 41): the student's enrollment summary says
+    // the course is complete. NOTE limitation: rules cannot verify
+    // every lectureProgress doc, and the enrollment summary fields
+    // are student-updatable for progress tracking, so this is a
+    // summary-level check; the app additionally re-verifies every
+    // lecture's completed progress before writing a rating.
+    function enrollmentCompleted(userId, courseId) {
+      return exists(/databases/$(database)/documents/users/$(userId)/enrollments/$(courseId)) &&
+             get(/databases/$(database)/documents/users/$(userId)/enrollments/$(courseId)).data.get('totalLecturesCount', 0) > 0 &&
+             get(/databases/$(database)/documents/users/$(userId)/enrollments/$(courseId)).data.get('completedLecturesCount', 0) >=
+               get(/databases/$(database)/documents/users/$(userId)/enrollments/$(courseId)).data.get('totalLecturesCount', 0) &&
+             get(/databases/$(database)/documents/users/$(userId)/enrollments/$(courseId)).data.get('progressPercent', 0) >= 100;
+    }
+
+    function isValidCourseRating(data, userId, courseId) {
+      return data.userId == userId &&
+             data.courseId == courseId &&
+             data.instructorId is string && data.instructorId.size() >= 1 && data.instructorId.size() <= 128 &&
+             data.stars is int && data.stars >= 1 && data.stars <= 5 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt) &&
+             data.keys().hasAll(['userId', 'courseId', 'instructorId', 'stars', 'createdAt', 'updatedAt']) &&
+             data.keys().hasOnly(['userId', 'courseId', 'instructorId', 'stars', 'createdAt', 'updatedAt']);
     }
 
     // --- COLLECTION RULES ---
@@ -174,7 +286,7 @@ service cloud.firestore {
                        isValidUser(incoming()) &&
                        incoming().uid == userId &&
                        incoming().keys().hasAll(['uid', 'displayName', 'role', 'status', 'notificationsEnabled', 'createdAt', 'updatedAt']) &&
-                       incoming().keys().hasOnly(['uid', 'displayName', 'email', 'photoUrl', 'role', 'status', 'notificationsEnabled', 'fcmToken', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['uid', 'displayName', 'email', 'photoUrl', 'phone', 'bio', 'role', 'status', 'notificationsEnabled', 'fcmToken', 'announcementsLastSeenAt', 'createdAt', 'updatedAt']) &&
                        (isAdmin() || (incoming().role == 'student' && incoming().status == 'active'));
 
       allow update: if isSignedIn() &&
@@ -183,8 +295,8 @@ service cloud.firestore {
                        incoming().uid == existing().uid &&
                        incoming().createdAt == existing().createdAt &&
                        (
-                         (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoUrl', 'role', 'status', 'notificationsEnabled', 'fcmToken', 'updatedAt'])) ||
-                         (request.auth.uid == userId && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoUrl', 'notificationsEnabled', 'fcmToken', 'updatedAt']))
+                         (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoUrl', 'phone', 'bio', 'role', 'status', 'notificationsEnabled', 'fcmToken', 'announcementsLastSeenAt', 'updatedAt'])) ||
+                         (request.auth.uid == userId && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoUrl', 'phone', 'bio', 'notificationsEnabled', 'fcmToken', 'announcementsLastSeenAt', 'updatedAt']))
                        );
 
       allow delete: if isAdmin() && isValidId(userId) && userId != request.auth.uid;
@@ -196,7 +308,12 @@ service cloud.firestore {
           isAdmin() ||
           get(/databases/$(database)/documents/courses/$(courseId)).data.instructorId == request.auth.uid
         );
-        allow list: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+        // Course instructor may list enrollments of their own course
+        // (needed to snapshot recipients for a course announcement).
+        allow list: if isSignedIn() && (request.auth.uid == userId || isAdmin() ||
+          (resource.data.courseId is string &&
+           exists(/databases/$(database)/documents/courses/$(resource.data.courseId)) &&
+           get(/databases/$(database)/documents/courses/$(resource.data.courseId)).data.instructorId == request.auth.uid));
 
         allow create: if isSignedIn() &&
                          isValidId(userId) &&
@@ -205,10 +322,20 @@ service cloud.firestore {
                          incoming().userId == userId &&
                          incoming().courseId == courseId &&
                          incoming().keys().hasAll(['userId', 'courseId', 'courseTitle', 'completedLecturesCount', 'totalLecturesCount', 'progressPercent', 'createdAt', 'updatedAt']) &&
-                         incoming().keys().hasOnly(['userId', 'courseId', 'courseTitle', 'completedLecturesCount', 'totalLecturesCount', 'progressPercent', 'lastLectureId', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'courseId', 'courseTitle', 'completedLecturesCount', 'totalLecturesCount', 'progressPercent', 'lastLectureId', 'studentsCounted', 'sourceOrderId', 'createdAt', 'updatedAt']) &&
                          exists(/databases/$(database)/documents/courses/$(courseId)) &&
                          (
                            isAdmin() ||
+                           // Orders manager approving a paid order: same
+                           // batch must set that order approved for this
+                           // student+course (sourceOrderId ties it).
+                           (isOrdersManager() &&
+                            'sourceOrderId' in incoming() &&
+                            incoming().sourceOrderId is string &&
+                            existsAfter(/databases/$(database)/documents/orders/$(incoming().sourceOrderId)) &&
+                            getAfter(/databases/$(database)/documents/orders/$(incoming().sourceOrderId)).data.status == 'approved' &&
+                            getAfter(/databases/$(database)/documents/orders/$(incoming().sourceOrderId)).data.userId == userId &&
+                            getAfter(/databases/$(database)/documents/orders/$(incoming().sourceOrderId)).data.courseId == courseId) ||
                            (
                              request.auth.uid == userId &&
                              (
@@ -234,9 +361,15 @@ service cloud.firestore {
                          incoming().userId == existing().userId &&
                          incoming().courseId == existing().courseId &&
                          incoming().createdAt == existing().createdAt &&
-                         (isAdmin() || (request.auth.uid == userId && incoming().diff(existing()).affectedKeys().hasOnly(['courseTitle', 'completedLecturesCount', 'totalLecturesCount', 'progressPercent', 'lastLectureId', 'updatedAt'])));
+                         (isAdmin() || (isOrdersManager() && incoming().diff(existing()).affectedKeys().hasOnly(['studentsCounted', 'updatedAt']) && incoming().studentsCounted == true) || (request.auth.uid == userId && incoming().diff(existing()).affectedKeys().hasOnly(['courseTitle', 'completedLecturesCount', 'totalLecturesCount', 'progressPercent', 'lastLectureId', 'studentsCounted', 'updatedAt'])));
 
-        allow delete: if isSignedIn() && isValidId(userId) && isValidId(courseId) && (request.auth.uid == userId || isAdmin());
+        allow delete: if isSignedIn() && isValidId(userId) && isValidId(courseId) && (request.auth.uid == userId || canManageCourse(courseId) ||
+          // Orders manager unenrolling when an approved paid order
+          // moves to another status (paid courses only).
+          (isOrdersManager() &&
+           exists(/databases/$(database)/documents/courses/$(courseId)) &&
+           (get(/databases/$(database)/documents/courses/$(courseId)).data.get('priceSdg', 0) > 0 ||
+            get(/databases/$(database)/documents/courses/$(courseId)).data.get('priceUsdCents', 0) > 0)));
       }
 
       // User Lecture Progress subcollection
@@ -258,13 +391,12 @@ service cloud.firestore {
                          isValidId(userId) &&
                          isValidId(lectureId) &&
                          isValidLectureProgress(incoming()) &&
-                         incoming().userId == existing().userId &&
-                         incoming().courseId == existing().courseId &&
-                         incoming().lectureId == existing().lectureId &&
+                         incoming().userId == userId &&
+                         incoming().lectureId == lectureId &&
                          incoming().createdAt == existing().createdAt &&
-                         (isAdmin() || (request.auth.uid == userId && incoming().diff(existing()).affectedKeys().hasOnly(['positionSec', 'durationSec', 'completed', 'offlineDownloaded', 'updatedAt'])));
+                         (isAdmin() || (request.auth.uid == userId && incoming().diff(existing()).affectedKeys().hasOnly(['userId', 'courseId', 'lectureId', 'positionSec', 'durationSec', 'completed', 'offlineDownloaded', 'updatedAt'])));
 
-        allow delete: if isSignedIn() && isValidId(userId) && isValidId(lectureId) && (request.auth.uid == userId || isAdmin());
+        allow delete: if isSignedIn() && isValidId(userId) && isValidId(lectureId) && (request.auth.uid == userId || canManageCourse(existing().courseId));
       }
 
       // User Registered Devices subcollection
@@ -295,6 +427,27 @@ service cloud.firestore {
       }
     }
 
+    // Public trainer profiles (22 Dec 2026): every signed-in user may
+    // read them for trainer pages; only the owner (or admin) writes.
+    // Contains public-safe fields only — see isValidPublicProfile.
+    match /publicProfiles/{userId} {
+      allow get, list: if isSignedIn() && isValidId(userId);
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       (request.auth.uid == userId || isAdmin()) &&
+                       isValidPublicProfile(incoming()) &&
+                       incoming().uid == userId &&
+                       incoming().keys().hasAll(['uid', 'displayName', 'bio', 'role', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['uid', 'displayName', 'photoUrl', 'bio', 'role', 'updatedAt']);
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       (request.auth.uid == userId || isAdmin()) &&
+                       isValidPublicProfile(incoming()) &&
+                       incoming().uid == existing().uid &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoUrl', 'bio', 'role', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
     match /admins/{adminId} {
       allow get: if isSignedIn() && isValidId(adminId) && (request.auth.uid == adminId || isAdmin());
       allow list: if isAdmin();
@@ -322,8 +475,8 @@ service cloud.firestore {
       allow create: if isSignedIn() &&
                        isValidId(courseId) &&
                        isValidCourse(incoming()) &&
-                       incoming().keys().hasAll(['title', 'subtitle', 'description', 'category', 'level', 'coverKey', 'instructorId', 'instructorName', 'status', 'drmProtected', 'lectureCount', 'totalDurationSec', 'createdAt', 'updatedAt']) &&
-                       incoming().keys().hasOnly(['title', 'subtitle', 'description', 'category', 'level', 'coverKey', 'instructorId', 'instructorName', 'status', 'enrollmentMode', 'drmProtected', 'lectureCount', 'totalDurationSec', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasAll(['title', 'subtitle', 'description', 'category', 'categoryId', 'level', 'tags', 'coverKey', 'coverUrl', 'instructorId', 'instructorName', 'status', 'drmProtected', 'lectureCount', 'totalDurationSec', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['title', 'subtitle', 'description', 'category', 'categoryId', 'level', 'tags', 'coverKey', 'coverUrl', 'instructorId', 'instructorName', 'status', 'enrollmentMode', 'drmProtected', 'lectureCount', 'totalDurationSec', 'englishTitle', 'priceSdg', 'priceUsdCents', 'discountPercent', 'studentsCount', 'rating', 'ratingCount', 'ratingSum', 'certificateAvailable', 'certificateLocalPriceSdg', 'certificateIntlPriceSdg', 'createdAt', 'updatedAt']) &&
                        (isAdmin() || (isInstructor() && incoming().instructorId == request.auth.uid));
 
       allow update: if isSignedIn() &&
@@ -331,8 +484,56 @@ service cloud.firestore {
                        isValidCourse(incoming()) &&
                        incoming().createdAt == existing().createdAt &&
                        (
-                         (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'subtitle', 'description', 'category', 'level', 'coverKey', 'instructorId', 'instructorName', 'status', 'enrollmentMode', 'drmProtected', 'lectureCount', 'totalDurationSec', 'updatedAt'])) ||
-                         (existing().instructorId == request.auth.uid && incoming().instructorId == existing().instructorId && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'subtitle', 'description', 'category', 'level', 'coverKey', 'status', 'enrollmentMode', 'drmProtected', 'lectureCount', 'totalDurationSec', 'updatedAt']))
+                         (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'subtitle', 'description', 'category', 'categoryId', 'level', 'tags', 'coverKey', 'coverUrl', 'instructorId', 'instructorName', 'status', 'enrollmentMode', 'drmProtected', 'lectureCount', 'totalDurationSec', 'englishTitle', 'priceSdg', 'priceUsdCents', 'discountPercent', 'studentsCount', 'rating', 'ratingCount', 'ratingSum', 'certificateAvailable', 'certificateLocalPriceSdg', 'certificateIntlPriceSdg', 'updatedAt'])) ||
+                         (existing().instructorId == request.auth.uid && incoming().instructorId == existing().instructorId && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'subtitle', 'description', 'category', 'categoryId', 'level', 'tags', 'coverKey', 'coverUrl', 'status', 'enrollmentMode', 'drmProtected', 'lectureCount', 'totalDurationSec', 'englishTitle', 'priceSdg', 'priceUsdCents', 'discountPercent', 'studentsCount', 'certificateAvailable', 'certificateLocalPriceSdg', 'certificateIntlPriceSdg', 'updatedAt'])) ||
+                         // Student self-enrollment: ONLY studentsCount +1
+                         // (and updatedAt), and only when the student has
+                         // just created their own enrollment doc for this
+                         // course (it did not exist before this write).
+                         // The increment is batched with marking the
+                         // enrollment studentsCounted=true, and only
+                         // allowed while it was not counted before, so
+                         // a student cannot repeat it to inflate.
+                         (incoming().diff(existing()).affectedKeys().hasOnly(['studentsCount', 'updatedAt']) &&
+                          incoming().studentsCount == (('studentsCount' in existing()) ? existing().studentsCount + 1 : 1) &&
+                          exists(/databases/$(database)/documents/users/$(request.auth.uid)/enrollments/$(courseId)) &&
+                          get(/databases/$(database)/documents/users/$(request.auth.uid)/enrollments/$(courseId)).data.get('studentsCounted', false) == false &&
+                          getAfter(/databases/$(database)/documents/users/$(request.auth.uid)/enrollments/$(courseId)).data.get('studentsCounted', false) == true) ||
+                         // Student rating aggregate (item 41): ONLY
+                         // rating/ratingCount/ratingSum, only with a
+                         // completed enrollment, never the instructor,
+                         // and the same transaction must write the
+                         // student's own rating doc; count grows only
+                         // for a first rating and the sum moves by the
+                         // exact star delta (legacy courses without a
+                         // stored ratingSum get bounds-checked instead).
+                         (incoming().diff(existing()).affectedKeys().hasOnly(['rating', 'ratingCount', 'ratingSum', 'updatedAt']) &&
+                          existing().instructorId != request.auth.uid &&
+                          enrollmentCompleted(request.auth.uid, courseId) &&
+                          existsAfter(/databases/$(database)/documents/courses/$(courseId)/ratings/$(request.auth.uid)) &&
+                          getAfter(/databases/$(database)/documents/courses/$(courseId)/ratings/$(request.auth.uid)).data.userId == request.auth.uid &&
+                          getAfter(/databases/$(database)/documents/courses/$(courseId)/ratings/$(request.auth.uid)).data.courseId == courseId &&
+                          getAfter(/databases/$(database)/documents/courses/$(courseId)/ratings/$(request.auth.uid)).data.stars >= 1 &&
+                          getAfter(/databases/$(database)/documents/courses/$(courseId)/ratings/$(request.auth.uid)).data.stars <= 5 &&
+                          incoming().ratingCount == existing().get('ratingCount', 0) +
+                            (exists(/databases/$(database)/documents/courses/$(courseId)/ratings/$(request.auth.uid)) ? 0 : 1) &&
+                          (('ratingSum' in existing() &&
+                            incoming().ratingSum == existing().ratingSum +
+                              getAfter(/databases/$(database)/documents/courses/$(courseId)/ratings/$(request.auth.uid)).data.stars -
+                              (exists(/databases/$(database)/documents/courses/$(courseId)/ratings/$(request.auth.uid)) ?
+                                get(/databases/$(database)/documents/courses/$(courseId)/ratings/$(request.auth.uid)).data.stars : 0)) ||
+                           (!('ratingSum' in existing()) &&
+                            incoming().ratingSum >= incoming().ratingCount &&
+                            incoming().ratingSum <= incoming().ratingCount * 5)) &&
+                          incoming().ratingCount > 0 &&
+                          math.abs(incoming().rating * incoming().ratingCount - incoming().ratingSum) < 0.01) ||
+                         // Orders manager approve/unapprove: ONLY
+                         // studentsCount by exactly one, floor 0.
+                         (isOrdersManager() &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['studentsCount', 'updatedAt']) &&
+                          incoming().studentsCount >= 0 &&
+                          (incoming().studentsCount == (('studentsCount' in existing()) ? existing().studentsCount : 0) + 1 ||
+                           incoming().studentsCount == (('studentsCount' in existing()) ? existing().studentsCount : 0) - 1))
                        );
 
       allow delete: if isSignedIn() && isValidId(courseId) && (isAdmin() || existing().instructorId == request.auth.uid);
@@ -402,8 +603,8 @@ service cloud.firestore {
                          isValidId(lectureId) &&
                          isValidLecture(incoming()) &&
                          incoming().courseId == courseId &&
-                         incoming().keys().hasAll(['courseId', 'instructorId', 'courseStatus', 'title', 'summary', 'moduleTitle', 'orderIndex', 'videoUrl', 'drmScheme', 'durationSec', 'allowOfflineVault', 'createdAt', 'updatedAt']) &&
-                         incoming().keys().hasOnly(['courseId', 'instructorId', 'courseStatus', 'title', 'summary', 'moduleTitle', 'orderIndex', 'videoUrl', 'drmLicenseUrl', 'drmScheme', 'durationSec', 'allowOfflineVault', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasAll(['courseId', 'instructorId', 'courseStatus', 'title', 'summary', 'moduleTitle', 'orderIndex', 'videoUrl', 'contentType', 'textBody', 'coverUrl', 'drmScheme', 'durationSec', 'allowOfflineVault', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['courseId', 'instructorId', 'courseStatus', 'title', 'summary', 'moduleTitle', 'orderIndex', 'videoUrl', 'contentType', 'textBody', 'coverUrl', 'drmLicenseUrl', 'drmScheme', 'durationSec', 'allowOfflineVault', 'createdAt', 'updatedAt']) &&
                          existsAfter(/databases/$(database)/documents/courses/$(courseId)) &&
                          (isAdmin() || (isInstructor() && getAfter(/databases/$(database)/documents/courses/$(courseId)).data.instructorId == request.auth.uid && incoming().instructorId == request.auth.uid));
 
@@ -414,24 +615,92 @@ service cloud.firestore {
                          incoming().courseId == existing().courseId &&
                          incoming().createdAt == existing().createdAt &&
                          (
-                           (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['instructorId', 'courseStatus', 'title', 'summary', 'moduleTitle', 'orderIndex', 'videoUrl', 'drmLicenseUrl', 'drmScheme', 'durationSec', 'allowOfflineVault', 'updatedAt'])) ||
-                           (existing().instructorId == request.auth.uid && incoming().instructorId == existing().instructorId && incoming().diff(existing()).affectedKeys().hasOnly(['courseStatus', 'title', 'summary', 'moduleTitle', 'orderIndex', 'videoUrl', 'drmLicenseUrl', 'drmScheme', 'durationSec', 'allowOfflineVault', 'updatedAt']))
+                           (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['instructorId', 'courseStatus', 'title', 'summary', 'moduleTitle', 'orderIndex', 'videoUrl', 'contentType', 'textBody', 'coverUrl', 'drmLicenseUrl', 'drmScheme', 'durationSec', 'allowOfflineVault', 'updatedAt'])) ||
+                           (existing().instructorId == request.auth.uid && incoming().instructorId == existing().instructorId && incoming().diff(existing()).affectedKeys().hasOnly(['courseStatus', 'title', 'summary', 'moduleTitle', 'orderIndex', 'videoUrl', 'contentType', 'textBody', 'coverUrl', 'drmLicenseUrl', 'drmScheme', 'durationSec', 'allowOfflineVault', 'updatedAt']))
                          );
 
         allow delete: if isSignedIn() && isValidId(courseId) && isValidId(lectureId) && (isAdmin() || existing().instructorId == request.auth.uid);
       }
+
+      // Course ratings (item 41): one doc per student, id = student
+      // uid. Only the owner writes their own rating, only after
+      // completing the course (enrollment summary check, see
+      // enrollmentCompleted), never the course instructor. The
+      // aggregate on the course doc must move in the same
+      // transaction (checked in the course update rule above).
+      match /ratings/{studentId} {
+        allow get: if isSignedIn() && isValidId(courseId) && isValidId(studentId) && (
+          request.auth.uid == studentId || isAdmin() ||
+          (resource != null && existing().instructorId == request.auth.uid)
+        );
+        // Instructor/admin list for the course-deletion cascade.
+        allow list: if isSignedIn() && (isAdmin() ||
+          resource.data.instructorId == request.auth.uid);
+
+        allow create: if isSignedIn() &&
+                         isValidId(courseId) &&
+                         isValidId(studentId) &&
+                         request.auth.uid == studentId &&
+                         isValidCourseRating(incoming(), studentId, courseId) &&
+                         exists(/databases/$(database)/documents/courses/$(courseId)) &&
+                         get(/databases/$(database)/documents/courses/$(courseId)).data.instructorId == incoming().instructorId &&
+                         incoming().instructorId != request.auth.uid &&
+                         enrollmentCompleted(studentId, courseId);
+
+        allow update: if isSignedIn() &&
+                         isValidId(courseId) &&
+                         isValidId(studentId) &&
+                         request.auth.uid == studentId &&
+                         isValidCourseRating(incoming(), studentId, courseId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().courseId == existing().courseId &&
+                         incoming().instructorId == existing().instructorId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().instructorId != request.auth.uid &&
+                         enrollmentCompleted(studentId, courseId) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['stars', 'updatedAt']);
+
+        // Owner cannot delete (would stale the aggregate); instructor/
+        // admin delete only as part of course deletion.
+        allow delete: if isSignedIn() && isValidId(courseId) && isValidId(studentId) &&
+                         (isAdmin() || existing().instructorId == request.auth.uid);
+      }
     }
 
     match /announcements/{announcementId} {
-      allow get: if isSignedIn() && isValidId(announcementId) && (existing().published == true || isAdmin() || existing().authorId == request.auth.uid);
-      allow list: if isSignedIn() && (resource.data.published == true || isAdmin() || resource.data.authorId == request.auth.uid);
+      // Targeted read: only snapshotted recipients, the author, or an
+      // admin. Legacy announcements (no recipientIds) are admin/author
+      // only now, so an old untargeted broadcast cannot leak.
+      allow get: if isSignedIn() && isValidId(announcementId) && (
+        isAdmin() || existing().authorId == request.auth.uid ||
+        (existing().published == true && 'recipientIds' in existing() &&
+         request.auth.uid in existing().recipientIds)
+      );
+      allow list: if isSignedIn() && (
+        isAdmin() || resource.data.authorId == request.auth.uid ||
+        (resource.data.published == true && 'recipientIds' in resource.data &&
+         request.auth.uid in resource.data.recipientIds)
+      );
 
+      // Create: admin = any audience / any course. Teacher = ONLY a
+      // course they created, audience students (its enrolled students
+      // are snapshotted into recipientIds by the client).
       allow create: if isSignedIn() &&
                        isValidId(announcementId) &&
                        isValidAnnouncement(incoming()) &&
-                       incoming().keys().hasAll(['title', 'message', 'authorId', 'authorName', 'priority', 'targetAudience', 'published', 'createdAt', 'updatedAt']) &&
-                       incoming().keys().hasOnly(['title', 'message', 'courseId', 'courseTitle', 'authorId', 'authorName', 'priority', 'targetAudience', 'published', 'createdAt', 'updatedAt']) &&
-                       (isAdmin() || (isInstructor() && incoming().authorId == request.auth.uid));
+                       incoming().authorId == request.auth.uid &&
+                       'recipientIds' in incoming() &&
+                       request.auth.uid in incoming().recipientIds &&
+                       incoming().keys().hasAll(['title', 'message', 'authorId', 'authorName', 'priority', 'targetAudience', 'recipientIds', 'published', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['title', 'message', 'courseId', 'courseTitle', 'authorId', 'authorName', 'priority', 'targetAudience', 'recipientIds', 'published', 'createdAt', 'updatedAt']) &&
+                       (
+                         isAdmin() ||
+                         (isInstructor() &&
+                          incoming().targetAudience == 'students' &&
+                          'courseId' in incoming() && incoming().courseId.size() > 0 &&
+                          exists(/databases/$(database)/documents/courses/$(incoming().courseId)) &&
+                          get(/databases/$(database)/documents/courses/$(incoming().courseId)).data.instructorId == request.auth.uid)
+                       );
 
       allow update: if isSignedIn() &&
                        isValidId(announcementId) &&
@@ -439,11 +708,211 @@ service cloud.firestore {
                        incoming().authorId == existing().authorId &&
                        incoming().createdAt == existing().createdAt &&
                        (
-                         (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'message', 'courseId', 'courseTitle', 'priority', 'targetAudience', 'published', 'updatedAt'])) ||
+                         (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'message', 'courseId', 'courseTitle', 'priority', 'targetAudience', 'recipientIds', 'published', 'updatedAt'])) ||
                          (existing().authorId == request.auth.uid && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'message', 'priority', 'published', 'updatedAt']))
                        );
 
-      allow delete: if isSignedIn() && isValidId(announcementId) && (isAdmin() || existing().authorId == request.auth.uid);
+      allow delete: if isSignedIn() && isValidId(announcementId) && (isAdmin() || existing().authorId == request.auth.uid || ('courseId' in existing() && existing().courseId.size() > 0 && canManageCourse(existing().courseId)));
+    }
+
+    // Commerce (21 Dec 2026): orders + coupons.
+    // NOTE: totals are computed client-side today; a Cloud Function should
+    // recompute/verify totals server-side before real money is accepted.
+    match /orders/{orderId} {
+      allow get: if isSignedIn() && isValidId(orderId) && (
+        existing().userId == request.auth.uid ||
+        existing().instructorId == request.auth.uid ||
+        isAdmin() || isOrdersManager()
+      );
+      allow list: if isSignedIn() && (
+        resource.data.userId == request.auth.uid ||
+        resource.data.instructorId == request.auth.uid ||
+        isAdmin() || isOrdersManager()
+      );
+
+      allow create: if isSignedIn() &&
+                       isValidId(orderId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().courseId is string && incoming().courseId.size() <= 128 &&
+                       incoming().status in ['awaiting_payment', 'pending_review'] &&
+                       incoming().paymentMethod in ['whatsapp_receipt', 'bank_transfer', 'bank_card'] &&
+                       incoming().totalSdg is int && incoming().totalSdg >= 0 &&
+                       incoming().totalUsdCents is int && incoming().totalUsdCents >= 0 &&
+                       exists(/databases/$(database)/documents/courses/$(incoming().courseId)) &&
+                       get(/databases/$(database)/documents/courses/$(incoming().courseId)).data.status == 'published' &&
+                       get(/databases/$(database)/documents/courses/$(incoming().courseId)).data.instructorId == incoming().instructorId &&
+                       // Item 38: same batch must claim the unique
+                       // activeOrders/{uid}__{courseId} marker for THIS
+                       // order, so a second active order cannot be
+                       // created (marker update is denied while it
+                       // points at a different active order, below).
+                       existsAfter(/databases/$(database)/documents/activeOrders/$(incoming().userId + '__' + incoming().courseId)) &&
+                       getAfter(/databases/$(database)/documents/activeOrders/$(incoming().userId + '__' + incoming().courseId)).data.orderId == orderId &&
+                       getAfter(/databases/$(database)/documents/activeOrders/$(incoming().userId + '__' + incoming().courseId)).data.status == incoming().status &&
+                       getAfter(/databases/$(database)/documents/activeOrders/$(incoming().userId + '__' + incoming().courseId)).data.userId == incoming().userId &&
+                       getAfter(/databases/$(database)/documents/activeOrders/$(incoming().userId + '__' + incoming().courseId)).data.courseId == incoming().courseId;
+
+      allow update: if isSignedIn() &&
+                       isValidId(orderId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().courseId == existing().courseId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         // Student attaches/replaces payment proof.
+                         (request.auth.uid == existing().userId &&
+                          incoming().status == 'pending_review' &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'paymentProofUrl', 'paymentProofNote', 'updatedAt'])) ||
+                         // Admin / orders manager: full status control.
+                         ((isAdmin() || isOrdersManager()) &&
+                          incoming().status in ['awaiting_payment', 'pending_review', 'approved', 'rejected', 'cancelled'] &&
+                          (!('statusHistory' in incoming()) || (incoming().statusHistory is list && incoming().statusHistory.size() <= 50)) &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'reviewedBy', 'rejectionReason', 'statusHistory', 'updatedAt'])) ||
+                         // Course instructor reviews own-course orders.
+                         (existing().instructorId == request.auth.uid &&
+                          incoming().status in ['approved', 'rejected', 'cancelled'] &&
+                          (!('statusHistory' in incoming()) || (incoming().statusHistory is list && incoming().statusHistory.size() <= 50)) &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'reviewedBy', 'rejectionReason', 'statusHistory', 'updatedAt']))
+                       );
+
+      allow delete: if isAdmin() && isValidId(orderId);
+    }
+
+    // Active-order marker (item 38): exactly one doc per student+course,
+    // id "{userId}__{courseId}". Rules cannot query orders, so this
+    // deterministic doc is the uniqueness lock: creating an order must
+    // claim it in the same batch/transaction, and it can only be
+    // re-pointed at a new order once the order it references is
+    // cancelled/rejected (checked via get() on the referenced order).
+    // Every write must mirror a real order's user/course/status
+    // (getAfter), so the marker cannot be faked. Legacy duplicate
+    // orders have no marker; the app pre-query blocks new ones and
+    // status changes sync the marker from then on.
+    match /activeOrders/{markerId} {
+      allow get: if isSignedIn() && isValidId(markerId) && (
+        existing().userId == request.auth.uid || isAdmin() || isOrdersManager()
+      );
+      allow list: if isSignedIn() && (
+        resource.data.userId == request.auth.uid || isAdmin() || isOrdersManager()
+      );
+
+      allow create: if isSignedIn() && isValidId(markerId) &&
+                       markerId == incoming().userId + '__' + incoming().courseId &&
+                       incoming().keys().hasAll(['userId', 'courseId', 'orderId', 'status', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'courseId', 'orderId', 'status', 'updatedAt']) &&
+                       incoming().status in ['awaiting_payment', 'pending_review', 'approved', 'rejected', 'cancelled'] &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       existsAfter(/databases/$(database)/documents/orders/$(incoming().orderId)) &&
+                       getAfter(/databases/$(database)/documents/orders/$(incoming().orderId)).data.userId == incoming().userId &&
+                       getAfter(/databases/$(database)/documents/orders/$(incoming().orderId)).data.courseId == incoming().courseId &&
+                       getAfter(/databases/$(database)/documents/orders/$(incoming().orderId)).data.status == incoming().status &&
+                       (incoming().userId == request.auth.uid || isAdmin() || isOrdersManager() ||
+                        getAfter(/databases/$(database)/documents/orders/$(incoming().orderId)).data.instructorId == request.auth.uid);
+
+      allow update: if isSignedIn() && isValidId(markerId) &&
+                       markerId == incoming().userId + '__' + incoming().courseId &&
+                       incoming().userId == existing().userId &&
+                       incoming().courseId == existing().courseId &&
+                       incoming().keys().hasAll(['userId', 'courseId', 'orderId', 'status', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'courseId', 'orderId', 'status', 'updatedAt']) &&
+                       incoming().status in ['awaiting_payment', 'pending_review', 'approved', 'rejected', 'cancelled'] &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       existsAfter(/databases/$(database)/documents/orders/$(incoming().orderId)) &&
+                       getAfter(/databases/$(database)/documents/orders/$(incoming().orderId)).data.userId == incoming().userId &&
+                       getAfter(/databases/$(database)/documents/orders/$(incoming().orderId)).data.courseId == incoming().courseId &&
+                       getAfter(/databases/$(database)/documents/orders/$(incoming().orderId)).data.status == incoming().status &&
+                       (incoming().userId == request.auth.uid || isAdmin() || isOrdersManager() ||
+                        getAfter(/databases/$(database)/documents/orders/$(incoming().orderId)).data.instructorId == request.auth.uid) &&
+                       // Re-pointing at a DIFFERENT order is allowed
+                       // only when the currently referenced order is
+                       // no longer active after this batch (closed,
+                       // or being closed/transferred by admin/manager).
+                       (incoming().orderId == existing().orderId ||
+                        !existsAfter(/databases/$(database)/documents/orders/$(existing().orderId)) ||
+                        getAfter(/databases/$(database)/documents/orders/$(existing().orderId)).data.status in ['rejected', 'cancelled']);
+
+      allow delete: if isAdmin() && isValidId(markerId);
+    }
+
+    match /coupons/{couponId} {
+      // Students may read a single coupon by exact code to validate it;
+      // no listing, so codes cannot be enumerated.
+      allow get: if isSignedIn() && isValidId(couponId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(couponId) &&
+                       isValidCoupon(incoming(), couponId);
+      allow update: if isValidId(couponId) && (
+                       // Admin manages codes from the admin coupons page.
+                       (isAdmin() && isValidCoupon(incoming(), couponId)) ||
+                       // Student consumes one use at order time: ONLY
+                       // usedCount +1 (and updatedAt), while the coupon is
+                       // active, unexpired and under its usage limit.
+                       (isSignedIn() &&
+                        existing().active == true &&
+                        (!('expiresAt' in existing()) || existing().expiresAt == null ||
+                          existing().expiresAt > request.time) &&
+                        (!('usageLimit' in existing()) || existing().usageLimit == 0 ||
+                          (('usedCount' in existing()) ? existing().usedCount : 0) < existing().usageLimit) &&
+                        incoming().diff(existing()).affectedKeys().hasOnly(['usedCount', 'updatedAt']) &&
+                        incoming().usedCount == (('usedCount' in existing()) ? existing().usedCount : 0) + 1)
+                     );
+      allow delete: if isAdmin() && isValidId(couponId);
+    }
+
+    // Course categories (21 Dec 2026): ADMIN managed only (Mustafa
+    // 21 Dec evening: not teachers), all signed-in users can read so
+    // course forms and filters can list them.
+    match /categories/{categoryId} {
+      allow get, list: if isSignedIn() && isValidId(categoryId);
+      allow create: if isSignedIn() &&
+                       isValidId(categoryId) &&
+                       isValidCategory(incoming()) &&
+                       incoming().createdBy == request.auth.uid &&
+                       incoming().keys().hasAll(['name', 'createdBy', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['name', 'nameAr', 'sortOrder', 'createdBy', 'createdAt', 'updatedAt']) &&
+                       isAdmin();
+      allow update: if isSignedIn() &&
+                       isValidId(categoryId) &&
+                       isValidCategory(incoming()) &&
+                       incoming().createdBy == existing().createdBy &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['name', 'nameAr', 'sortOrder', 'updatedAt']) &&
+                       isAdmin();
+      allow delete: if isSignedIn() && isValidId(categoryId) && isAdmin();
+    }
+
+    // Standalone course tags (21 Dec 2026): admin managed only, all
+    // signed-in users can read. Tag rename/delete also updates courses.
+    match /tags/{tagId} {
+      allow get, list: if isSignedIn() && isValidId(tagId);
+      allow create: if isAdmin() && isValidId(tagId) &&
+                       incoming().name is string &&
+                       incoming().name.size() >= 2 && incoming().name.size() <= 40 &&
+                       incoming().createdBy == request.auth.uid &&
+                       incoming().keys().hasAll(['name', 'createdBy', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['name', 'createdBy', 'createdAt', 'updatedAt']) &&
+                       isValidTimestamp(incoming().createdAt) &&
+                       isValidTimestamp(incoming().updatedAt);
+      allow update: if isAdmin() && isValidId(tagId) &&
+                       incoming().name is string &&
+                       incoming().name.size() >= 2 && incoming().name.size() <= 40 &&
+                       incoming().createdBy == existing().createdBy &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['name', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(tagId);
+    }
+
+    // Collection-group access for the course-deletion cascade and the
+    // enrolled-student count. Only the course instructor/admin may list or
+    // delete other students' enrollment/progress docs for that course.
+    // NOTE: collection-group queries also need Firestore indexes for
+    // enrollments.courseId and lectureProgress.courseId (console prompts).
+    match /{path=**}/enrollments/{courseId} {
+      allow list: if isSignedIn() && canManageCourse(resource.data.courseId);
+      allow delete: if isSignedIn() && canManageCourse(existing().courseId);
+    }
+    match /{path=**}/lectureProgress/{lectureId} {
+      allow list: if isSignedIn() && canManageCourse(resource.data.courseId);
+      allow delete: if isSignedIn() && canManageCourse(existing().courseId);
     }
   }
 }

@@ -61,6 +61,7 @@ fun UpdatesScreen(
     courses: List<Course>,
     hasSystemNotificationPermission: Boolean,
     onPermissionResult: (Boolean) -> Unit,
+    notificationsEnabled: Boolean = true,
     onToggleNotifications: (Boolean) -> Unit,
     onPublishAnnouncement: (title: String, message: String, course: Course?, priority: String, audience: String) -> Unit,
 ) {
@@ -120,7 +121,7 @@ fun UpdatesScreen(
                             }
                         }
                         Switch(
-                            checked = userAccount?.notificationsEnabled != false,
+                            checked = notificationsEnabled,
                             onCheckedChange = onToggleNotifications,
                             modifier = Modifier.testTag("notifications_toggle")
                         )
@@ -204,6 +205,8 @@ fun UpdatesScreen(
     if (showBroadcastDialog) {
         BroadcastUpdateDialog(
             courses = courses,
+            isAdmin = userAccount?.parsedRole == UserRole.ADMIN,
+            currentUserId = userAccount?.uid?.takeIf { it.isNotBlank() } ?: userAccount?.id.orEmpty(),
             onDismiss = { showBroadcastDialog = false },
             onSend = { title, msg, course, priority, audience ->
                 onPublishAnnouncement(title, msg, course, priority, audience)
@@ -288,14 +291,21 @@ fun AnnouncementCard(announcement: Announcement) {
 @Composable
 fun BroadcastUpdateDialog(
     courses: List<Course>,
+    isAdmin: Boolean = false,
+    currentUserId: String = "",
     onDismiss: () -> Unit,
     onSend: (String, String, Course?, String, String) -> Unit,
 ) {
     var title by remember { mutableStateOf("") }
     var message by remember { mutableStateOf("") }
     var priority by remember { mutableStateOf("normal") }
-    var audience by remember { mutableStateOf("all") }
+    // Teachers: own courses only, course required, audience is that
+    // course's enrolled students. Admin: any course/audience; choosing
+    // a course narrows delivery to its enrolled students.
+    val visibleCourses = if (isAdmin) courses else courses.filter { it.instructorId == currentUserId }
+    var audience by remember { mutableStateOf(if (isAdmin) "all" else "students") }
     var selectedCourse by remember { mutableStateOf<Course?>(null) }
+    val effectiveAudience = if (selectedCourse != null || !isAdmin) "students" else audience
 
     val priorityOptions = listOf(
         "normal" to stringResource(R.string.priority_normal),
@@ -340,23 +350,37 @@ fun BroadcastUpdateDialog(
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     audienceOptions.forEach { (key, label) ->
                         FilterChip(
-                            selected = audience == key,
+                            selected = effectiveAudience == key,
+                            enabled = isAdmin && selectedCourse == null,
                             onClick = { audience = key },
                             label = { Text(label) }
                         )
                     }
                 }
-                if (courses.isNotEmpty()) {
+                Text(
+                    stringResource(
+                        when {
+                            selectedCourse != null -> R.string.audience_course_students_only
+                            !isAdmin -> R.string.audience_teacher_own_course_only
+                            else -> R.string.audience_admin_hint
+                        }
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                if (visibleCourses.isNotEmpty()) {
                     Text(stringResource(R.string.label_related_course), style = MaterialTheme.typography.labelMedium)
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        item {
-                            FilterChip(
-                                selected = selectedCourse == null,
-                                onClick = { selectedCourse = null },
-                                label = { Text(stringResource(R.string.audience_general)) }
-                            )
+                        if (isAdmin) {
+                            item {
+                                FilterChip(
+                                    selected = selectedCourse == null,
+                                    onClick = { selectedCourse = null },
+                                    label = { Text(stringResource(R.string.audience_general)) }
+                                )
+                            }
                         }
-                        items(courses, key = { it.id }) { c ->
+                        items(visibleCourses, key = { it.id }) { c ->
                             FilterChip(
                                 selected = selectedCourse?.id == c.id,
                                 onClick = { selectedCourse = c },
@@ -369,8 +393,8 @@ fun BroadcastUpdateDialog(
         },
         confirmButton = {
             Button(
-                onClick = { onSend(title, message, selectedCourse, priority, audience) },
-                enabled = title.trim().length >= 2 && message.trim().length >= 2,
+                onClick = { onSend(title, message, selectedCourse, priority, effectiveAudience) },
+                enabled = title.trim().length >= 2 && message.trim().length >= 2 && (isAdmin || selectedCourse != null),
                 modifier = Modifier.testTag("confirm_send_broadcast")
             ) {
                 Text(stringResource(R.string.action_send_update))

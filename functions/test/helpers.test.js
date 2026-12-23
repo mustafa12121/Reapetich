@@ -6,6 +6,7 @@ const {
   DATABASE_ID,
   UPDATES_CHANNEL_ID,
   shouldNotifyUserForAudience,
+  isAnnouncementRecipient,
   buildAnnouncementNotificationPayload,
   buildNewJoinRequestPayload,
   buildEnrollmentDecisionPayload,
@@ -116,4 +117,20 @@ test("chunkArray splits multicast targets into 500-item batches", () => {
   assert.equal(chunks[0].length, 500);
   assert.equal(chunks[1].length, 500);
   assert.equal(chunks[2].length, 201);
+});
+
+test("isAnnouncementRecipient honours recipientIds snapshot and legacy course enrollment", () => {
+  const stu = { uid: "stu_1", role: "student", status: "active", notificationsEnabled: true, fcmToken: "t1" };
+  const other = { uid: "stu_2", role: "student", status: "active", notificationsEnabled: true, fcmToken: "t2" };
+  const inst = { uid: "inst_1", role: "instructor", status: "active", notificationsEnabled: true, fcmToken: "t3" };
+  const snap = { authorId: "inst_1", targetAudience: "students", courseId: "c1", recipientIds: ["stu_1", "inst_1"] };
+  assert.equal(isAnnouncementRecipient(stu, snap, null), true);
+  assert.equal(isAnnouncementRecipient(other, snap, null), false);
+  assert.equal(isAnnouncementRecipient(inst, snap, null), false); // author excluded from push
+  const legacyCourse = { authorId: "inst_1", targetAudience: "all", courseId: "c1" };
+  assert.equal(isAnnouncementRecipient(stu, legacyCourse, new Set(["stu_1"])), true);
+  assert.equal(isAnnouncementRecipient(other, legacyCourse, new Set(["stu_1"])), false);
+  const legacyAudience = { authorId: "admin_1", targetAudience: "instructors" };
+  assert.equal(isAnnouncementRecipient(inst, legacyAudience, null), true);
+  assert.equal(isAnnouncementRecipient(stu, legacyAudience, null), false);
 });

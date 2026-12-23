@@ -57,7 +57,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
@@ -75,6 +77,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.ui.PlayerView
+import coil.compose.AsyncImage
 import com.example.R
 import com.example.media.OfflineVideoManager
 import com.example.media.VaultDownloadInfo
@@ -107,6 +110,7 @@ fun LecturePlayerScreen(
     onToggleComplete: (Course, Lecture, Boolean) -> Unit,
     onDownloadOffline: (Course, Lecture) -> Unit,
     onSelectNextLecture: (Lecture) -> Unit,
+    onReportDuration: (Course, Lecture, Long) -> Unit = { _, _, _ -> },
 ) {
     val context = LocalContext.current
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
@@ -128,6 +132,95 @@ fun LecturePlayerScreen(
             contentAlignment = Alignment.Center
         ) {
             CircularProgressIndicator()
+        }
+        return
+    }
+
+    if (!lecture.isVideo) {
+        // Text / exercise lesson: no player, no duration.
+        var textCompleted by remember(lecture.id, initialProgress?.completed) {
+            mutableStateOf(initialProgress?.completed == true)
+        }
+        val nextTextLecture = allLectures.let { list ->
+            val idx = list.indexOfFirst { it.id == lecture.id }
+            if (idx in 0 until list.lastIndex) list[idx + 1] else null
+        }
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background)
+                .statusBarsPadding()
+                .navigationBarsPadding()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onBack, modifier = Modifier.testTag("player_back_button")) {
+                    Icon(
+                        Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = stringResource(R.string.cd_back_to_course)
+                    )
+                }
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(lecture.title, style = MaterialTheme.typography.titleLarge)
+                    Text(
+                        stringResource(lecture.parsedContentType.labelRes),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
+            LazyColumn(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                if (lecture.coverUrl.isNotBlank()) {
+                    item {
+                        AsyncImage(
+                            model = lecture.coverUrl,
+                            contentDescription = lecture.title,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(180.dp)
+                                .clip(MaterialTheme.shapes.large)
+                        )
+                    }
+                }
+                if (lecture.summary.isNotBlank()) {
+                    item {
+                        Text(
+                            lecture.summary,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+                item {
+                    Text(lecture.textBody, style = MaterialTheme.typography.bodyLarge)
+                }
+            }
+            Button(
+                onClick = {
+                    textCompleted = !textCompleted
+                    onToggleComplete(course, lecture, textCompleted)
+                },
+                modifier = Modifier.fillMaxWidth().testTag("text_lesson_complete")
+            ) {
+                Text(
+                    stringResource(
+                        if (textCompleted) R.string.action_completed else R.string.action_mark_done
+                    )
+                )
+            }
+            if (nextTextLecture != null) {
+                OutlinedButton(
+                    onClick = { onSelectNextLecture(nextTextLecture) },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(stringResource(R.string.cd_next_lesson))
+                }
+            }
         }
         return
     }
@@ -190,10 +283,14 @@ fun LecturePlayerScreen(
         } else {
             val listener = object : Player.Listener {
                 override fun onPlayerError(error: PlaybackException) {
-                    playerError = error.localizedMessage ?: unreachableFallback
+                    playerError = unreachableFallback
                 }
 
                 override fun onPlaybackStateChanged(playbackState: Int) {
+                    if (playbackState == Player.STATE_READY) {
+                        val durSec = (player.duration / 1000L).takeIf { it > 0 }
+                        if (durSec != null) onReportDuration(course, lecture, durSec)
+                    }
                     if (playbackState == Player.STATE_ENDED) {
                         isCompleted = true
                         onSaveProgress(course, lecture, lecture.durationSec, true)
@@ -250,6 +347,16 @@ fun LecturePlayerScreen(
                 Icon(
                     Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = stringResource(R.string.cd_back_to_course)
+                )
+            }
+            if (lecture.coverUrl.isNotBlank()) {
+                AsyncImage(
+                    model = lecture.coverUrl,
+                    contentDescription = lecture.title,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .size(width = 56.dp, height = 40.dp)
+                        .clip(MaterialTheme.shapes.small)
                 )
             }
             Column(modifier = Modifier.weight(1f)) {

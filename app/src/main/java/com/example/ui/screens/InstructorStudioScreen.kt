@@ -14,7 +14,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.EditNote
@@ -44,7 +43,6 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.model.Course
 import com.example.model.CourseStatus
-import com.example.model.DrmScheme
 import com.example.model.EnrollmentMode
 import com.example.model.EnrollmentRequest
 import com.example.model.Lecture
@@ -58,51 +56,19 @@ fun InstructorStudioScreen(
     selectedCourseLecturesState: UiState<List<Lecture>>,
     selectedCourseRequestsState: UiState<List<EnrollmentRequest>>,
     onSelectCourseForEdit: (String) -> Unit,
-    onCreateCourse: (
-        title: String,
-        subtitle: String,
-        description: String,
-        category: String,
-        level: String,
-        coverKey: String,
-        publishImmediately: Boolean,
-        enrollmentMode: EnrollmentMode,
-        drmProtected: Boolean,
-    ) -> Unit,
-    onUpdateCourseDetails: (
-        courseId: String,
-        title: String,
-        subtitle: String,
-        description: String,
-        category: String,
-        level: String,
-        coverKey: String,
-        enrollmentMode: EnrollmentMode,
-        drmProtected: Boolean,
-    ) -> Unit,
+    onOpenCreateCourse: () -> Unit = {},
+    onOpenEditCourse: (Course) -> Unit = {},
+    onOpenManageLessons: (Course) -> Unit = {},
     onUpdateCourseStatus: (String, CourseStatus) -> Unit,
     onDeleteCourse: (String) -> Unit,
-    onAddLecture: (
-        course: Course,
-        title: String,
-        summary: String,
-        moduleTitle: String,
-        videoUrl: String,
-        drmLicenseUrl: String?,
-        drmScheme: DrmScheme,
-        durationSec: Long,
-        allowOfflineVault: Boolean,
-        orderIndex: Long,
-    ) -> Unit,
+    onCountCourseEnrollments: (String, (Long) -> Unit) -> Unit = { _, cb -> cb(0L) },
     onDeleteLecture: (Course, Lecture) -> Unit,
     onApproveRequest: (Course, EnrollmentRequest) -> Unit,
     onRejectRequest: (Course, EnrollmentRequest) -> Unit,
-    onSeedStarterCurriculum: () -> Unit,
 ) {
-    var showCreateCourse by remember { mutableStateOf(false) }
-    var editingLecturesCourse by remember { mutableStateOf<Course?>(null) }
-    var editingSettingsCourse by remember { mutableStateOf<Course?>(null) }
     var requestsCourse by remember { mutableStateOf<Course?>(null) }
+    var deletingCourse by remember { mutableStateOf<Course?>(null) }
+    var deletingEnrolledCount by remember { mutableStateOf<Long?>(null) }
 
     LazyColumn(
         contentPadding = PaddingValues(16.dp),
@@ -115,7 +81,7 @@ fun InstructorStudioScreen(
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Button(
-                    onClick = { showCreateCourse = true },
+                    onClick = onOpenCreateCourse,
                     modifier = Modifier
                         .weight(1f)
                         .testTag("create_course_button")
@@ -123,16 +89,6 @@ fun InstructorStudioScreen(
                     Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.size(6.dp))
                     Text(stringResource(R.string.action_new_course))
-                }
-                OutlinedButton(
-                    onClick = onSeedStarterCurriculum,
-                    modifier = Modifier
-                        .weight(1f)
-                        .testTag("studio_seed_button")
-                ) {
-                    Icon(Icons.Default.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.size(6.dp))
-                    Text(stringResource(R.string.action_starter_courses))
                 }
             }
         }
@@ -170,10 +126,10 @@ fun InstructorStudioScreen(
                     items(list, key = { it.id }) { course ->
                         StudioCourseCard(
                             course = course,
-                            onEditCourse = { editingSettingsCourse = course },
+                            onEditCourse = { onOpenEditCourse(course) },
                             onEditLectures = {
                                 onSelectCourseForEdit(course.id)
-                                editingLecturesCourse = course
+                                onOpenManageLessons(course)
                             },
                             onViewRequests = {
                                 onSelectCourseForEdit(course.id)
@@ -187,7 +143,13 @@ fun InstructorStudioScreen(
                                 }
                                 onUpdateCourseStatus(course.id, next)
                             },
-                            onDelete = { onDeleteCourse(course.id) }
+                            onDelete = {
+                                deletingCourse = course
+                                deletingEnrolledCount = null
+                                onCountCourseEnrollments(course.id) { count ->
+                                    deletingEnrolledCount = count
+                                }
+                            }
                         )
                     }
                 }
@@ -195,37 +157,16 @@ fun InstructorStudioScreen(
         }
     }
 
-    if (showCreateCourse) {
-        CreateCourseDialog(
-            onDismiss = { showCreateCourse = false },
-            onCreate = { title, sub, desc, cat, level, cover, pub, mode, drm ->
-                onCreateCourse(title, sub, desc, cat, level, cover, pub, mode, drm)
-                showCreateCourse = false
-            }
-        )
-    }
 
-    editingSettingsCourse?.let { course ->
-        EditCourseDialog(
+    deletingCourse?.let { course ->
+        DeleteCourseDialog(
             course = course,
-            onDismiss = { editingSettingsCourse = null },
-            onSave = { title, sub, desc, cat, level, cover, mode, drm ->
-                onUpdateCourseDetails(course.id, title, sub, desc, cat, level, cover, mode, drm)
-                editingSettingsCourse = null
+            enrolledCount = deletingEnrolledCount,
+            onDismiss = { deletingCourse = null },
+            onConfirmDelete = {
+                onDeleteCourse(course.id)
+                deletingCourse = null
             }
-        )
-    }
-
-    editingLecturesCourse?.let { course ->
-        val lectures = (selectedCourseLecturesState as? UiState.Success)?.data ?: emptyList()
-        CourseLecturesEditorDialog(
-            course = course,
-            lectures = lectures,
-            onDismiss = { editingLecturesCourse = null },
-            onAddLecture = { title, sum, mod, url, lic, scheme, dur, allowOffline ->
-                onAddLecture(course, title, sum, mod, url, lic, scheme, dur, allowOffline, lectures.size.toLong())
-            },
-            onDeleteLecture = { lec -> onDeleteLecture(course, lec) }
         )
     }
 

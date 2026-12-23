@@ -55,6 +55,7 @@ enum class VaultDownloadStatus {
 
 data class VaultDownloadInfo(
     val lectureId: String,
+    val courseId: String = "",
     val status: VaultDownloadStatus,
     val percentDownloaded: Float = 0f,
     val bytesDownloaded: Long = 0L,
@@ -196,6 +197,7 @@ class OfflineVideoManager(private val context: Context) {
                     }
                     map[dl.request.id] = VaultDownloadInfo(
                         lectureId = dl.request.id,
+                        courseId = courseIdForLecture(dl.request.id),
                         status = status,
                         percentDownloaded = dl.percentDownloaded.coerceIn(0f, 100f),
                         bytesDownloaded = dl.bytesDownloaded,
@@ -235,13 +237,15 @@ class OfflineVideoManager(private val context: Context) {
             val isAdaptive = resolvedUrl.contains(".mpd", ignoreCase = true) ||
                 resolvedUrl.contains(".m3u8", ignoreCase = true)
 
-            val request: DownloadRequest = if (isAdaptive) {
+            val baseRequest: DownloadRequest = if (isAdaptive) {
                 prepareAdaptiveDownloadRequest(resolvedLecture, mediaItem).also { req ->
                     keySetId = req.keySetId
                 }
             } else {
                 DownloadRequest.Builder(lecture.id, Uri.parse(resolvedUrl)).build()
             }
+            val request = baseRequest
+            rememberLectureCourse(lecture.id, lecture.courseId)
 
             cryptoManager.saveVaultLicense(
                 lectureId = lecture.id,
@@ -341,7 +345,38 @@ class OfflineVideoManager(private val context: Context) {
             false
         )
         cryptoManager.removeVaultLicense(lectureId)
+        courseMapPrefs.edit().remove(lectureId).apply()
         refreshDownloadsSnapshot()
+    }
+
+    private val courseMapPrefs by lazy {
+        context.applicationContext.getSharedPreferences("vault_lecture_courses", Context.MODE_PRIVATE)
+    }
+
+    private fun rememberLectureCourse(lectureId: String, courseId: String) {
+        if (courseId.isNotBlank()) {
+            courseMapPrefs.edit().putString(lectureId, courseId).apply()
+        }
+    }
+
+    private fun courseIdForLecture(lectureId: String): String =
+        courseMapPrefs.getString(lectureId, "").orEmpty()
+
+    /** Remove every download belonging to a deleted course. */
+    fun purgeCourseDownloads(courseId: String) {
+        if (courseId.isBlank()) return
+        refreshDownloadsSnapshot()
+        _downloads.value.values
+            .filter { it.courseId == courseId }
+            .forEach { removeLectureFromVault(it.lectureId) }
+    }
+
+    /** Remove downloads whose course no longer exists / is not enrolled. */
+    fun purgeDownloadsNotInCourses(validCourseIds: Set<String>) {
+        refreshDownloadsSnapshot()
+        _downloads.value.values
+            .filter { it.courseId.isNotBlank() && it.courseId !in validCourseIds }
+            .forEach { removeLectureFromVault(it.lectureId) }
     }
 
     fun buildMediaItem(lecture: Lecture, userId: String, forOffline: Boolean = true): MediaItem {

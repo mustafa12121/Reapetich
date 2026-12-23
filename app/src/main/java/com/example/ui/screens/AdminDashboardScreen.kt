@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -15,7 +16,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.AdminPanelSettings
-import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Devices
 import androidx.compose.material.icons.filled.PhoneAndroid
@@ -37,6 +37,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -52,8 +53,6 @@ import com.example.model.AccountStatus
 import com.example.model.Announcement
 import com.example.model.Course
 import com.example.model.CourseStatus
-import com.example.model.DrmScheme
-import com.example.model.EnrollmentMode
 import com.example.model.EnrollmentRequest
 import com.example.model.Lecture
 import com.example.model.UiState
@@ -75,31 +74,14 @@ fun AdminDashboardScreen(
     onSendVerificationEmail: () -> Unit,
     onRefreshEmailVerification: () -> Unit,
     onSelectCourseForEdit: (String) -> Unit,
-    onUpdateCourseDetails: (
-        courseId: String,
-        title: String,
-        subtitle: String,
-        description: String,
-        category: String,
-        level: String,
-        coverKey: String,
-        enrollmentMode: EnrollmentMode,
-        drmProtected: Boolean,
-    ) -> Unit,
+    onOpenEditCourse: (Course) -> Unit = {},
+    onOpenManageLessons: (Course) -> Unit = {},
     onUpdateCourseStatus: (String, CourseStatus) -> Unit,
     onDeleteCourse: (String) -> Unit,
-    onAddLecture: (
-        course: Course,
-        title: String,
-        summary: String,
-        moduleTitle: String,
-        videoUrl: String,
-        drmLicenseUrl: String?,
-        drmScheme: DrmScheme,
-        durationSec: Long,
-        allowOfflineVault: Boolean,
-        orderIndex: Long,
-    ) -> Unit,
+    onOpenManageCategories: () -> Unit = {},
+    onOpenAdminOrders: () -> Unit = {},
+    onOpenAdminCoupons: () -> Unit = {},
+    onCountCourseEnrollments: (String, (Long) -> Unit) -> Unit = { _, cb -> cb(0L) },
     onDeleteLecture: (Course, Lecture) -> Unit,
     onApproveRequest: (Course, EnrollmentRequest) -> Unit,
     onRejectRequest: (Course, EnrollmentRequest) -> Unit,
@@ -109,15 +91,14 @@ fun AdminDashboardScreen(
     onRemoveUserDevice: (String, String) -> Unit,
     onPublishAnnouncement: (String, String, Course?, String, String) -> Unit,
     onDeleteAnnouncement: (String) -> Unit,
-    onSeedStarterCurriculum: () -> Unit,
 ) {
     var selectedTab by remember { mutableIntStateOf(0) }
     var showBroadcastDialog by remember { mutableStateOf(false) }
-    var editingLecturesCourse by remember { mutableStateOf<Course?>(null) }
-    var editingSettingsCourse by remember { mutableStateOf<Course?>(null) }
     var requestsCourse by remember { mutableStateOf<Course?>(null) }
     var inspectingDevicesUser by remember { mutableStateOf<UserAccount?>(null) }
     var deletingUser by remember { mutableStateOf<UserAccount?>(null) }
+    var deletingCourse by remember { mutableStateOf<Course?>(null) }
+    var deletingEnrolledCount by remember { mutableStateOf<Long?>(null) }
 
     val courses = (allCoursesState as? UiState.Success)?.data ?: emptyList()
     val users = (allUsersState as? UiState.Success)?.data ?: emptyList()
@@ -233,14 +214,33 @@ fun AdminDashboardScreen(
                             Spacer(Modifier.size(6.dp))
                             Text(stringResource(R.string.action_send_update))
                         }
-                        OutlinedButton(
-                            onClick = onSeedStarterCurriculum,
-                            modifier = Modifier.weight(1f).testTag("admin_seed_button")
-                        ) {
-                            Icon(Icons.Default.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.size(6.dp))
-                            Text(stringResource(R.string.action_starter_courses))
-                        }
+                    }
+                }
+
+                item {
+                    OutlinedButton(
+                        onClick = onOpenManageCategories,
+                        modifier = Modifier.fillMaxWidth().testTag("admin_manage_categories_button")
+                    ) {
+                        Text(stringResource(R.string.action_manage_categories))
+                    }
+                }
+
+                item {
+                    OutlinedButton(
+                        onClick = onOpenAdminCoupons,
+                        modifier = Modifier.fillMaxWidth().testTag("admin_coupons_button")
+                    ) {
+                        Text(stringResource(R.string.action_manage_coupons))
+                    }
+                }
+
+                item {
+                    Button(
+                        onClick = onOpenAdminOrders,
+                        modifier = Modifier.fillMaxWidth().testTag("admin_orders_button")
+                    ) {
+                        Text(stringResource(R.string.action_review_orders))
                     }
                 }
 
@@ -296,10 +296,10 @@ fun AdminDashboardScreen(
                             items(courses, key = { it.id }) { course ->
                                 StudioCourseCard(
                                     course = course,
-                                    onEditCourse = { editingSettingsCourse = course },
+                                    onEditCourse = { onOpenEditCourse(course) },
                                     onEditLectures = {
                                         onSelectCourseForEdit(course.id)
-                                        editingLecturesCourse = course
+                                        onOpenManageLessons(course)
                                     },
                                     onViewRequests = {
                                         onSelectCourseForEdit(course.id)
@@ -313,7 +313,13 @@ fun AdminDashboardScreen(
                                         }
                                         onUpdateCourseStatus(course.id, next)
                                     },
-                                    onDelete = { onDeleteCourse(course.id) }
+                                    onDelete = {
+                                        deletingCourse = course
+                                        deletingEnrolledCount = null
+                                        onCountCourseEnrollments(course.id) { count ->
+                                            deletingEnrolledCount = count
+                                        }
+                                    }
                                 )
                             }
                         }
@@ -356,38 +362,29 @@ fun AdminDashboardScreen(
         }
     }
 
+
+    deletingCourse?.let { course ->
+        DeleteCourseDialog(
+            course = course,
+            enrolledCount = deletingEnrolledCount,
+            onDismiss = { deletingCourse = null },
+            onConfirmDelete = {
+                onDeleteCourse(course.id)
+                deletingCourse = null
+            }
+        )
+    }
+
     if (showBroadcastDialog) {
         BroadcastUpdateDialog(
             courses = courses,
+            isAdmin = true,
+            currentUserId = currentUserId,
             onDismiss = { showBroadcastDialog = false },
             onSend = { title, msg, course, priority, audience ->
                 onPublishAnnouncement(title, msg, course, priority, audience)
                 showBroadcastDialog = false
             }
-        )
-    }
-
-    editingSettingsCourse?.let { course ->
-        EditCourseDialog(
-            course = course,
-            onDismiss = { editingSettingsCourse = null },
-            onSave = { title, sub, desc, cat, level, cover, mode, drm ->
-                onUpdateCourseDetails(course.id, title, sub, desc, cat, level, cover, mode, drm)
-                editingSettingsCourse = null
-            }
-        )
-    }
-
-    editingLecturesCourse?.let { course ->
-        val lectures = (selectedCourseLecturesState as? UiState.Success)?.data ?: emptyList()
-        CourseLecturesEditorDialog(
-            course = course,
-            lectures = lectures,
-            onDismiss = { editingLecturesCourse = null },
-            onAddLecture = { title, sum, mod, url, lic, scheme, dur, allowOffline ->
-                onAddLecture(course, title, sum, mod, url, lic, scheme, dur, allowOffline, lectures.size.toLong())
-            },
-            onDeleteLecture = { lec -> onDeleteLecture(course, lec) }
         )
     }
 
@@ -559,7 +556,10 @@ private fun AdminUserRow(
                 }
             }
 
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.horizontalScroll(rememberScrollState())
+            ) {
                 UserRole.entries.forEach { role ->
                     FilterChip(
                         selected = account.parsedRole == role,
